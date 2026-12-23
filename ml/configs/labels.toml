@@ -1,0 +1,42 @@
+# Ripeness-stage label definition — PROPOSED, pending owner approval.
+#
+# Labels are derived from ground truth recorded AFTER the photo was taken: the number of
+# days until the fruit reached "ready" (by firmness reading and/or cut check). A photo of a
+# fruit taken 3 days before it became ready has days_to_ready = 3. Overripe photos have
+# negative values. See docs/DATA_PROTOCOL.md for how days_to_ready is measured.
+#
+# Stage order matters: evaluate.py treats neighbouring stages as "adjacent" errors.
+# Intervals are [min, max) in days; omit a bound for ±infinity.
+
+task = "ripeness-stage-v1"
+
+[[stages]]
+id = "firm"
+label = "Firm"
+description = "Needs 3 or more days before it is ready."
+min_days = 3.0
+
+[[stages]]
+id = "breaking"
+label = "Nearly ready"
+description = "Expected to be ready in 1 to 3 days."
+min_days = 1.0
+max_days = 3.0
+
+[[stages]]
+id = "ready"
+label = "Ready"
+description = "Inside its eating window (from first ready day to last good day)."
+min_days = -1.0
+max_days = 1.0
+# Fallback when days_past_window is unknown: the eating window is approximated as
+# (-1, 1) days around the first ready day, and -1 itself belongs to "overripe".
+# With a measured window (days_past_window), manifest.LabelConfig.derive uses it instead.
+min_exclusive = true
+
+[[stages]]
+id = "overripe"
+label = "Past ready"
+description = "Past the end of its eating window."
+max_days = -1.0
+max_inclusive = true

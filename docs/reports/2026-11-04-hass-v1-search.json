@@ -1,0 +1,104 @@
+{
+  "stage": "search",
+  "finished": "2026-11-04T15:01:35+00:00",
+  "results": [
+    {
+      "name": "mnv3s-lr5e-4",
+      "dir": "runs/hass-v1-iter2/search/mnv3s-lr5e-4",
+      "val_macro_f1": 0.8040662451843603,
+      "best_epoch": 22,
+      "stop_reason": "early stopping at epoch 28",
+      "train_seconds": 3045.0
+    },
+    {
+      "name": "mnv3l-lr5e-4",
+      "dir": "runs/hass-v1-iter2/search/mnv3l-lr5e-4",
+      "val_macro_f1": 0.8029609761604237,
+      "best_epoch": 13,
+      "stop_reason": "early stopping at epoch 19",
+      "train_seconds": 1944.9
+    },
+    {
+      "name": "effb0-lr3e-4",
+      "dir": "runs/hass-v1-iter2/search/effb0-lr3e-4",
+      "val_macro_f1": 0.817082671253038,
+      "best_epoch": 6,
+      "stop_reason": "early stopping at epoch 12",
+      "train_seconds": 1650.3
+    },
+    {
+      "name": "mnv3l-lr2e-4-strongaug",
+      "dir": "runs/hass-v1-iter2/search/mnv3l-lr2e-4-strongaug",
+      "val_macro_f1": 0.8021526595417436,
+      "best_epoch": 13,
+      "stop_reason": "early stopping at epoch 19",
+      "train_seconds": 2025.3
+    },
+    {
+      "name": "mnv3s-lr1e-3-noaug-bg",
+      "dir": "runs/hass-v1-iter2/search/mnv3s-lr1e-3-noaug-bg",
+      "val_macro_f1": 0.8164717261428176,
+      "best_epoch": 30,
+      "stop_reason": "completed",
+      "train_seconds": 2435.7
+    },
+    {
+      "name": "effb0-lr3e-4-long",
+      "dir": "runs/hass-v1-iter2/search/effb0-lr3e-4-long",
+      "val_macro_f1": 0.818732294219667,
+      "best_epoch": 6,
+      "stop_reason": "early stopping at epoch 14",
+      "train_seconds": 1891.7
+    },
+    {
+      "name": "effb0-lr15e-5-long",
+      "dir": "runs/hass-v1-iter2/search/effb0-lr15e-5-long",
+      "val_macro_f1": 0.8121484071231178,
+      "best_epoch": 12,
+      "stop_reason": "early stopping at epoch 20",
+      "train_seconds": 2763.5
+    },
+    {
+      "name": "effb0-lr6e-4-long",
+      "dir": "runs/hass-v1-iter2/search/effb0-lr6e-4-long",
+      "val_macro_f1": 0.7961366574240867,
+      "best_epoch": 4,
+      "stop_reason": "early stopping at epoch 12",
+      "train_seconds": 1644.6
+    },
+    {
+      "name": "mnv3s-lr1e-3-noaug-bg-long",
+      "dir": "runs/hass-v1-iter2/search/mnv3s-lr1e-3-noaug-bg-long",
+      "val_macro_f1": 0.7938505612193192,
+      "best_epoch": 21,
+      "stop_reason": "early stopping at epoch 31",
+      "train_seconds": 2511.3
+    },
+    {
+      "name": "effb0-bg8-long",
+      "dir": "runs/hass-v1-iter2/search/effb0-bg8-long",
+      "val_macro_f1": 0.8061221695194012,
+      "best_epoch": 34,
+      "stop_reason": "early stopping at epoch 42",
+      "train_seconds": 5700.1
+    },
+    {
+      "name": "effb0-wb18-long",
+      "dir": "runs/hass-v1-iter2/search/effb0-wb18-long",
+      "val_macro_f1": 0.7924262243412836,
+      "best_epoch": 6,
+      "stop_reason": "early stopping at epoch 14",
+      "train_seconds": 1985.4
+    },
+    {
+      "name": "effb0-weighted-long",
+      "dir": "runs/hass-v1-iter2/search/effb0-weighted-long",
+      "val_macro_f1": 0.8101134391214871,
+      "best_epoch": 11,
+      "stop_reason": "early stopping at epoch 19",
+      "train_seconds": 2676.3
+    }
+  ],
+  "train_hours": 8.409,
+  "seconds": 4670.2
+}

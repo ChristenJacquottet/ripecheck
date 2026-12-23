@@ -1,0 +1,18 @@
+# Decisions only the project owner can make. Agents and `ripecheck-ml run` read this file;
+# a plan that needs an approval refuses to start (or, for sanity plans, labels its output
+# "UNAPPROVED") while a value is false. Flip a value by editing this file and committing it.
+
+# I have read the licence/citation of the Mendeley 'Hass' Avocado Ripening Photographic
+# Dataset (CC BY 4.0, doi:10.17632/3xd9n945v8.1), including the site-footer note in
+# ml/datasets/hass-mendeley.toml, and accept using it for training with attribution.
+hass_license_accepted = true
+
+# The mapping of the dataset's 5-stage Ripening Index to our 4 stages
+# (1→firm, 2→breaking, 3→ready, 4→ready, 5→overripe) in ml/datasets/hass-mendeley.toml.
+ready_stage_mapping_approved = true
+
+# The proposed thresholds in ml/configs/release_gate.toml (incl. the significance rule).
+gate_thresholds_approved = true
+
+# Upper bound on compute an agent may spend per plan run without asking again.
+max_gpu_hours_per_run = 12

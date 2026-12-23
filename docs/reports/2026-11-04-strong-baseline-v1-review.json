@@ -1,0 +1,91 @@
+{
+  "scope": "post-hoc diagnostics of saved look-2 predictions; no inference, fitting or new test look",
+  "selection": "baseline-foreground-hgb remains development-selected; gate and frozen results unchanged",
+  "manifest_sha256": "b8e801cda68bb98fbd21d2fd891e524562a870e4d0bcd6561566e70ed5e16b04",
+  "prediction_sha256": {
+    "cnn": "88bbe400df4d1673a6cb375bf0ec80f9147cb40c3a2296cbb39643d868378ffe",
+    "baseline": "9a780238e230e74be9f00dd397c70088000b79c143d2151d2fd3eefb5cbebeb1"
+  },
+  "freeze_sha256": "611117463905c3e1cf94d9a9a64b2ec62efe24a250f05494f7abae07ee727749",
+  "n": 5192,
+  "fruits": 201,
+  "coverage": 0.9062018489984591,
+  "all_scored_argmax": {
+    "cnn_macro_recall": 0.75434874302095,
+    "cnn_macro_recall_ci95": [
+      0.7386210774624061,
+      0.7686367115732515
+    ],
+    "baseline_macro_recall": 0.7368347575696966,
+    "baseline_macro_recall_ci95": [
+      0.7185074273636057,
+      0.7541854215636222
+    ],
+    "delta_cnn_minus_baseline": 0.017513985451253378,
+    "delta_ci95": [
+      0.0015323593616010463,
+      0.034113296715467534
+    ],
+    "p_one_sided_cnn_not_better": 0.016983016983016984,
+    "n_boot": 1000,
+    "seed": 0,
+    "cnn_covered": 5192,
+    "baseline_covered": 5192,
+    "common_covered": 5192
+  },
+  "matched_coverage_selective": {
+    "cnn_macro_recall": 0.7721937735218294,
+    "cnn_macro_recall_ci95": [
+      0.7552118279800127,
+      0.7874107235643428
+    ],
+    "baseline_macro_recall": 0.7533842716766843,
+    "baseline_macro_recall_ci95": [
+      0.734694143197266,
+      0.771205468277941
+    ],
+    "delta_cnn_minus_baseline": 0.01880950184514507,
+    "delta_ci95": [
+      0.002951788128487559,
+      0.036410864268429544
+    ],
+    "p_one_sided_cnn_not_better": 0.012987012987012988,
+    "n_boot": 1000,
+    "seed": 0,
+    "cnn_covered": 4705,
+    "baseline_covered": 4705,
+    "common_covered": 4278
+  },
+  "common_covered_selective": {
+    "cnn_macro_recall": 0.7726592366347431,
+    "cnn_macro_recall_ci95": [
+      0.7535912410259042,
+      0.7902308599485418
+    ],
+    "baseline_macro_recall": 0.7591740907812617,
+    "baseline_macro_recall_ci95": [
+      0.7400425759360725,
+      0.7765939039261672
+    ],
+    "delta_cnn_minus_baseline": 0.013485145853481373,
+    "delta_ci95": [
+      -0.0028448500884140746,
+      0.03142909665289074
+    ],
+    "p_one_sided_cnn_not_better": 0.06293706293706294,
+    "n_boot": 1000,
+    "seed": 0,
+    "cnn_covered": 4278,
+    "baseline_covered": 4278,
+    "common_covered": 4278
+  },
+  "matched_baseline_min_confidence": 0.6579589511565833,
+  "matching_rule": "exact CNN covered count, baseline max probability descending, sample-ID tie break; no labels",
+  "limitations": [
+    "Requested after test inspection; exploratory intervals, not new confirmatory significance evidence.",
+    "Baselines fit all train+val; CNN fit train only. Equal coverage leaves this extra-data advantage.",
+    "Selective comparison uses each method's own covered set; common-covered uses the same rows.",
+    "Paired fruit bootstrap of the full cohort, 1000 draws, seed 0; masks fixed in resamples.",
+    "Empirical test-coverage matching is diagnostic, not a threshold chosen for deployment or the gate."
+  ]
+}

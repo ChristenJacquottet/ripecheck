@@ -1,0 +1,7 @@
+name = "field-phone"
+title = "RipeCheck field captures (your phone photos + measured ground truth)"
+kind = "field"
+role = "test"            # phone-domain TEST set: the evidence that matters for release
+license = "owner"
+citation = "Collected by the RipeCheck owner/contributors per docs/DATA_PROTOCOL.md."
+instructions = "Export the field log from the app (Settings → Field log → Export) and save each photo; then: ripecheck-ml datasets import-field --log ripecheck-field-log-*.jsonl --images <photos dir> --ground-truth ground-truth.csv --out data/field/<name>"

@@ -1,0 +1,4 @@
+# Generated contracts are compared byte-for-byte by the web freshness check.
+contracts/*.json text eol=lf
+contracts/golden/*.json text eol=lf
+docs/reports/*.json linguist-generated=true

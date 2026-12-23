@@ -1,0 +1,168 @@
+@import 'tailwindcss';
+@import 'tw-animate-css';
+
+/*
+ * "Avocado garden" theme — structure from tweakcn's sage-garden (shadcn token set,
+ * Antic body, serif display), re-tuned toward avocado: Hass-skin green primary,
+ * flesh lime-cream secondary/accent, pit-brown highlight, warm cream paper.
+ * Dark mode follows the OS setting.
+ */
+@custom-variant dark (@media (prefers-color-scheme: dark));
+
+:root {
+  --radius: 0.85rem;
+
+  --background: oklch(0.975 0.012 100);
+  --foreground: oklch(0.25 0.035 138);
+  --card: oklch(0.993 0.006 100);
+  --card-foreground: oklch(0.25 0.035 138);
+  --popover: oklch(0.993 0.006 100);
+  --popover-foreground: oklch(0.25 0.035 138);
+  --primary: oklch(0.45 0.09 143);
+  --primary-foreground: oklch(0.985 0.012 110);
+  --secondary: oklch(0.935 0.06 118);
+  --secondary-foreground: oklch(0.3 0.055 136);
+  --muted: oklch(0.948 0.014 105);
+  --muted-foreground: oklch(0.5 0.03 132);
+  --accent: oklch(0.91 0.075 120);
+  --accent-foreground: oklch(0.28 0.055 138);
+  --destructive: oklch(0.5 0.17 30);
+  --destructive-foreground: oklch(0.985 0 0);
+  --border: oklch(0.9 0.02 108);
+  --input: oklch(0.88 0.022 110);
+  --ring: oklch(0.5 0.11 140);
+  --warning: oklch(0.95 0.06 90);
+  --warning-foreground: oklch(0.42 0.09 70);
+
+  /* fruit anatomy, used by illustrations and the ripeness scale */
+  --skin: oklch(0.37 0.07 145);
+  --skin-dark: oklch(0.27 0.045 150);
+  --flesh: oklch(0.9 0.11 118);
+  --flesh-edge: oklch(0.78 0.14 128);
+  --pit: oklch(0.47 0.075 55);
+
+  --chart-1: oklch(0.62 0.12 135);
+  --chart-2: oklch(0.55 0.1 140);
+  --chart-3: oklch(0.42 0.08 145);
+  --chart-4: oklch(0.47 0.075 55);
+  --chart-5: oklch(0.9 0.11 118);
+
+  --shadow-color: oklch(0.3 0.04 140 / 0.08);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: oklch(0.165 0.014 145);
+    --foreground: oklch(0.955 0.014 110);
+    --card: oklch(0.205 0.018 143);
+    --card-foreground: oklch(0.955 0.014 110);
+    --popover: oklch(0.205 0.018 143);
+    --popover-foreground: oklch(0.955 0.014 110);
+    --primary: oklch(0.82 0.13 124);
+    --primary-foreground: oklch(0.2 0.04 140);
+    --secondary: oklch(0.27 0.03 140);
+    --secondary-foreground: oklch(0.93 0.02 115);
+    --muted: oklch(0.245 0.02 142);
+    --muted-foreground: oklch(0.73 0.03 120);
+    --accent: oklch(0.31 0.045 138);
+    --accent-foreground: oklch(0.95 0.03 118);
+    --destructive: oklch(0.66 0.19 28);
+    --border: oklch(0.3 0.022 142);
+    --input: oklch(0.34 0.025 140);
+    --ring: oklch(0.72 0.12 128);
+    --warning: oklch(0.3 0.05 80);
+    --warning-foreground: oklch(0.9 0.09 90);
+    --skin: oklch(0.45 0.08 145);
+    --flesh: oklch(0.85 0.12 120);
+    --shadow-color: oklch(0 0 0 / 0.35);
+  }
+}
+
+@theme inline {
+  --font-sans: 'Antic', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Fraunces Variable', Georgia, serif;
+  --font-mono: ui-monospace, 'JetBrains Mono', monospace;
+
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 10px);
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-skin: var(--skin);
+  --color-flesh: var(--flesh);
+  --color-pit: var(--pit);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+
+  --shadow-soft: 0 1px 2px var(--shadow-color), 0 12px 32px -12px var(--shadow-color);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+    background-image:
+      radial-gradient(60rem 30rem at 110% -10%, color-mix(in oklch, var(--flesh) 22%, transparent), transparent 70%),
+      radial-gradient(40rem 24rem at -20% 110%, color-mix(in oklch, var(--skin) 10%, transparent), transparent 70%);
+    background-attachment: fixed;
+    min-height: 100dvh;
+  }
+  h1,
+  h2,
+  h3 {
+    @apply font-display tracking-tight;
+    font-optical-sizing: auto;
+  }
+  /* The phone scanner covers the screen (modalLayer.ts): the page behind it must not scroll
+     under a swipe, or it is left scrolled to its end when the scanner closes. */
+  html.scanner-open,
+  html.scanner-open body {
+    overflow: hidden;
+    overscroll-behavior: none;
+  }
+  /* Visible keyboard focus for elements the component library doesn't style (WCAG 2.4.7). */
+  :where(a, summary, [tabindex]:not([tabindex='-1']), input[type='radio'], input[type='range']):focus-visible {
+    outline: 3px solid var(--ring);
+    outline-offset: 2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

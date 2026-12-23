@@ -1,0 +1,91 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  web:
+    name: Web — contract, lint, types, unit, build, e2e
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+      - run: npm run check
+      - run: npx playwright install --with-deps chromium
+      - run: npm run e2e
+      - if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-report
+          path: |
+            web/playwright-report
+            web/test-results
+          retention-days: 7
+
+  ml:
+    name: ML — ruff, pytest (incl. CPU training smoke test)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ml
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.3.3
+        with:
+          enable-cache: true
+          cache-dependency-glob: ml/uv.lock
+      - run: uv sync --locked --group dev --extra cpu
+      - run: uv run ruff check . && uv run ruff format --check .
+      - run: uv run pytest -q
+
+  pipeline:
+    name: Synthetic end-to-end pipeline (train → export → browser parity → gate)
+    needs: [web, ml]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - uses: astral-sh/setup-uv@v10.3.3
+        with:
+          enable-cache: true
+          cache-dependency-glob: ml/uv.lock
+      - run: cd web && npm ci && npx playwright install --with-deps chromium
+      - run: cd ml && uv sync --locked --extra cpu
+      - run: make smoke-pipeline
+      - name: Assert browser↔Python parity passed and the gate refused synthetic data
+        run: |
+          cd ml && uv run python - <<'PY'
+          import json
+          r = json.load(open("runs/smoke-demo/eval/report.json"))
+          gate = {c["criterion"]: c["pass"] for c in r["gate"]["criteria"]}
+          print(json.dumps(gate, indent=2, ensure_ascii=False))
+          assert r["gate"]["pass"] is False, "synthetic data must never pass the gate"
+          assert all(v for k, v in gate.items() if k.startswith("browser")), "browser/python parity failed"
+          PY
+      - uses: actions/upload-artifact@v7
+        with:
+          name: synthetic-pipeline-report
+          path: ml/runs/smoke-demo/eval
+          retention-days: 30

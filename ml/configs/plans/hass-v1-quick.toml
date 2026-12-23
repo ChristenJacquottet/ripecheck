@@ -1,0 +1,43 @@
+# CPU-feasible sanity run on a deterministic subset of the Hass dataset (~25% of fruits).
+# Proves the real-data path end to end. Its numbers are NOT a model result.
+name = "hass-v1-quick"
+description = "Sanity: Hass subset, 2 epochs, MobileNetV3-Small, CPU OK"
+require_approvals = false   # sanity plan: runs unapproved, report is labelled UNAPPROVED
+
+[data]
+dataset = "hass-mendeley"
+max_fruits = 120
+holdout_sessions = ["Tam"]
+split_ratios = [0.7, 0.15, 0.15]
+split_seed = "ripecheck-v1"
+
+[budget]
+max_configs = 1
+max_hours = 1.0
+max_test_looks = 3
+
+[defaults]
+backbone = "mobilenet_v3_small"
+pretrained = true
+epochs = 2
+batch_size = 32
+lr = 0.001
+patience = 2
+workers = "auto"
+cache_size = 256
+white_balance = 0.12
+blur_p = 0.2
+jpeg_p = 0.3
+noise_p = 0.2
+bg_replace_p = 0.5
+
+[[search]]
+name = "mnv3s"
+
+[export]
+model_id = "ripecheck-stage"
+version = "0.0.1-quick"
+min_confidence = 0.6
+
+[evaluate]
+browser = "auto"   # auto | required | skip

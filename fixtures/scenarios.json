@@ -1,0 +1,62 @@
+{
+  "synthetic": true,
+  "purpose": "Inference-adapter state tests only; no images, training examples or empirical probabilities",
+  "cases": [
+    {
+      "id": "no-model",
+      "input": {
+        "modelAvailable": false
+      },
+      "expectedStatus": "unavailable",
+      "mustNotShow": [
+        "ripe",
+        "unripe",
+        "accuracy"
+      ]
+    },
+    {
+      "id": "unknown-class-map",
+      "input": {
+        "modelAvailable": true,
+        "classLabels": null
+      },
+      "expectedStatus": "unavailable"
+    },
+    {
+      "id": "simulated-valid-output",
+      "input": {
+        "simulation": true,
+        "classLabels": [
+          "class-a",
+          "class-b"
+        ],
+        "scores": [
+          0.2,
+          0.8
+        ]
+      },
+      "expectedStatus": "simulated-result",
+      "requiredLabel": "Simulated output \u2014 not a ripeness assessment"
+    },
+    {
+      "id": "malformed-output",
+      "input": {
+        "simulation": true,
+        "classLabels": [
+          "class-a",
+          "class-b"
+        ],
+        "scores": []
+      },
+      "expectedStatus": "error"
+    },
+    {
+      "id": "permission-denied",
+      "input": {
+        "cameraError": "NotAllowedError"
+      },
+      "expectedStatus": "camera-unavailable",
+      "expectedAction": "Offer image upload"
+    }
+  ]
+}

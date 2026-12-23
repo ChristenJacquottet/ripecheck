@@ -1,0 +1,12 @@
+name = "strawberry-avocado-mendeley"
+title = "Comprehensive Dataset on Ripening Stages of Strawberries and Avocados"
+kind = "documented-only"
+role = "not-used"
+mendeley_id = "zysvgmxcyz"
+version = 1
+doi = "10.17632/zysvgmxcyz.1"
+landing = "https://data.mendeley.com/datasets/zysvgmxcyz/1"
+license = "CC BY 4.0"
+license_url = "https://creativecommons.org/licenses/by/4.0/"
+citation = "Comprehensive Dataset on Ripening Stages of Strawberries and Avocados: From Unripe to Rotten. Mendeley Data V1, doi:10.17632/zysvgmxcyz.1 (Data in Brief, 2025)."
+owner_check = "14,630 images of which only 1,333 are originals; the rest are augmented copies, which leak across splits unless removed. As observed via the Mendeley API on 2026-11-04 the deposit is a code-repository dump (.git, docker, aws folders), not a clean image tree. Not imported; revisit only with a manual originals-only extraction and fruit grouping."

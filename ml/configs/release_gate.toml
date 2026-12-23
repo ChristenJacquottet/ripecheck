@@ -1,0 +1,30 @@
+# Release gate — PROPOSED thresholds. These are owner decisions to be reviewed, NOT
+# claims about any model's performance. A model may be published to the default app slot
+# (models/active/) only after `ripecheck-ml evaluate` reports PASS on every criterion
+# against an untouched, documented test set. Synthetic datasets can never pass.
+
+[gate]
+# Statistical power: distinct fruits (not photos) per class in the test split.
+min_test_fruits_per_class = 30
+# Lower bound of the fruit-level bootstrap 95% CI for macro recall (all samples; uncertain counted wrong).
+min_macro_recall_ci_low = 0.70
+# Expected calibration error (15 bins) on covered predictions.
+max_ece = 0.08
+# Fraction of predictions that are not "uncertain".
+min_coverage = 0.60
+# Severe errors: predicted stage two or more steps from truth (e.g. firm ↔ ready/overripe),
+# as a fraction of covered predictions.
+max_severe_error_rate = 0.05
+# Browser ↔ Python parity on the same images (requires a browser predictions file).
+min_parity_agreement = 0.99
+max_parity_prob_diff = 0.02
+# The test split must contain at least one capture session absent from train/val
+# (a new device, kitchen, lighting or week).
+require_unseen_session = true
+# "Significant": beat the strongest simple baseline selected ONLY on train+val:
+# colour-histogram logistic regression or foreground colour/texture gradient boosting.
+# on the same test fruits — lower bound of the fruit-level paired-bootstrap 95% CI of
+# Δ strict macro recall must be above min_delta_ci_low.
+require_significance_vs_baseline = true
+require_strongest_simple_baseline = true
+min_delta_ci_low = 0.0

@@ -1,0 +1,188 @@
+{
+  "search_intervals_utc": [
+    [
+      "2026-11-04T01:39:28.100000+00:00",
+      "2026-11-04T05:16:18+00:00"
+    ],
+    [
+      "2026-11-04T06:22:51.900000+00:00",
+      "2026-11-04T08:18:20+00:00"
+    ],
+    [
+      "2026-11-04T13:43:44.800000+00:00",
+      "2026-11-04T15:01:35+00:00"
+    ],
+    [
+      "2026-11-04T12:06:44+00:00",
+      "2026-11-04T13:41:48.780537+00:00"
+    ]
+  ],
+  "unique_training_jobs": 12,
+  "unique_train_seconds": 30274.100000000002,
+  "unique_train_hours": 8.409472222222222,
+  "latest_generated_train_hours": 8.409,
+  "preflight_and_boundary_reserve_hours": 0.15,
+  "trial_provenance": [
+    {
+      "name": "mnv3s-lr5e-4",
+      "source_git_sha": "94cfef7195983f25ce161f3ae3982d517e844aea",
+      "backbone": "mobilenet_v3_small",
+      "seed": 1234,
+      "batch_size": 64,
+      "lr": 0.0005,
+      "device": "cuda",
+      "amp": true,
+      "workers": 2,
+      "manifest_sha256": "b8e801cda68bb98fbd21d2fd891e524562a870e4d0bcd6561566e70ed5e16b04"
+    },
+    {
+      "name": "mnv3l-lr5e-4",
+      "source_git_sha": "94cfef7195983f25ce161f3ae3982d517e844aea",
+      "backbone": "mobilenet_v3_large",
+      "seed": 1234,
+      "batch_size": 64,
+      "lr": 0.0005,
+      "device": "cuda",
+      "amp": true,
+      "workers": 2,
+      "manifest_sha256": "b8e801cda68bb98fbd21d2fd891e524562a870e4d0bcd6561566e70ed5e16b04"
+    },
+    {
+      "name": "effb0-lr3e-4",
+      "source_git_sha": "94cfef7195983f25ce161f3ae3982d517e844aea",
+      "backbone": "efficientnet_b0",
+      "seed": 1234,
+      "batch_size": 48,
+      "lr": 0.0003,
+      "device": "cuda",
+      "amp": true,
+      "workers": 2,
+      "manifest_sha256": "b8e801cda68bb98fbd21d2fd891e524562a870e4d0bcd6561566e70ed5e16b04"
+    },
+    {
+      "name": "mnv3l-lr2e-4-strongaug",
+      "source_git_sha": "94cfef7195983f25ce161f3ae3982d517e844aea",
+      "backbone": "mobilenet_v3_large",
+      "seed": 1234,
+      "batch_size": 64,
+      "lr": 0.0002,
+      "device": "cuda",
+      "amp": true,
+      "workers": 2,
+      "manifest_sha256": "b8e801cda68bb98fbd21d2fd891e524562a870e4d0bcd6561566e70ed5e16b04"
+    },
+    {
+      "name": "mnv3s-lr1e-3-noaug-bg",
+      "source_git_sha": "94cfef7195983f25ce161f3ae3982d517e844aea",
+      "backbone": "mobilenet_v3_small",
+      "seed": 1234,
+      "batch_size": 64,
+      "lr": 0.001,
+      "device": "cuda",
+      "amp": true,
+      "workers": 2,
+      "manifest_sha256": "b8e801cda68bb98fbd21d2fd891e524562a870e4d0bcd6561566e70ed5e16b04"
+    },
+    {
+      "name": "effb0-lr3e-4-long",
+      "source_git_sha": "94cfef7195983f25ce161f3ae3982d517e844aea",
+      "backbone": "efficientnet_b0",
+      "seed": 1234,
+      "batch_size": 48,
+      "lr": 0.0003,
+      "device": "cuda",
+      "amp": true,
+      "workers": 2,
+      "manifest_sha256": "b8e801cda68bb98fbd21d2fd891e524562a870e4d0bcd6561566e70ed5e16b04"
+    },
+    {
+      "name": "effb0-lr15e-5-long",
+      "source_git_sha": "f1e36848c7b63e33dfb108a695a64f2770ee9f2c",
+      "backbone": "efficientnet_b0",
+      "seed": 1234,
+      "batch_size": 48,
+      "lr": 0.00015,
+      "device": "cuda",
+      "amp": true,
+      "workers": 2,
+      "manifest_sha256": "b8e801cda68bb98fbd21d2fd891e524562a870e4d0bcd6561566e70ed5e16b04"
+    },
+    {
+      "name": "effb0-lr6e-4-long",
+      "source_git_sha": "f1e36848c7b63e33dfb108a695a64f2770ee9f2c",
+      "backbone": "efficientnet_b0",
+      "seed": 1234,
+      "batch_size": 48,
+      "lr": 0.0006,
+      "device": "cuda",
+      "amp": true,
+      "workers": 2,
+      "manifest_sha256": "b8e801cda68bb98fbd21d2fd891e524562a870e4d0bcd6561566e70ed5e16b04"
+    },
+    {
+      "name": "mnv3s-lr1e-3-noaug-bg-long",
+      "source_git_sha": "f1e36848c7b63e33dfb108a695a64f2770ee9f2c",
+      "backbone": "mobilenet_v3_small",
+      "seed": 1234,
+      "batch_size": 64,
+      "lr": 0.001,
+      "device": "cuda",
+      "amp": true,
+      "workers": 2,
+      "manifest_sha256": "b8e801cda68bb98fbd21d2fd891e524562a870e4d0bcd6561566e70ed5e16b04"
+    },
+    {
+      "name": "effb0-bg8-long",
+      "source_git_sha": "02ddad167b47ee693c31789e4f23c8155060aa51",
+      "backbone": "efficientnet_b0",
+      "seed": 1234,
+      "batch_size": 48,
+      "lr": 0.0003,
+      "device": "cuda",
+      "amp": true,
+      "workers": 2,
+      "manifest_sha256": "b8e801cda68bb98fbd21d2fd891e524562a870e4d0bcd6561566e70ed5e16b04"
+    },
+    {
+      "name": "effb0-wb18-long",
+      "source_git_sha": "02ddad167b47ee693c31789e4f23c8155060aa51",
+      "backbone": "efficientnet_b0",
+      "seed": 1234,
+      "batch_size": 48,
+      "lr": 0.0003,
+      "device": "cuda",
+      "amp": true,
+      "workers": 2,
+      "manifest_sha256": "b8e801cda68bb98fbd21d2fd891e524562a870e4d0bcd6561566e70ed5e16b04"
+    },
+    {
+      "name": "effb0-weighted-long",
+      "source_git_sha": "d5f4baec25f151396bc6daa38079094b4c953ead",
+      "backbone": "efficientnet_b0",
+      "seed": 1234,
+      "batch_size": 48,
+      "lr": 0.0003,
+      "device": "cuda",
+      "amp": true,
+      "workers": 2,
+      "manifest_sha256": "b8e801cda68bb98fbd21d2fd891e524562a870e4d0bcd6561566e70ed5e16b04"
+    }
+  ],
+  "samples": 1006,
+  "gpu_samples": 1006,
+  "min_free_ram_gib": 8.045,
+  "min_drive_free_gib": {
+    "C": 31.451,
+    "D": 124.925
+  },
+  "gpu_utilization_sample_mean_pct": 72.46023856858847,
+  "gpu_utilization_sample_median_pct": 99.0,
+  "gpu_utilization_sample_max_pct": 100.0,
+  "gpu_used_sample_max_mib": 5018.0,
+  "gpu_temperature_sample_max_c": 65.0,
+  "gpu_power_sample_max_w": 115.76,
+  "max_python_process_count": 6,
+  "max_sum_python_working_set_mib": 6543.31,
+  "max_sum_python_private_mib": 12715.95,
+  "note": "30-second instantaneous observations during search intervals, excluding idle between rounds. Board totals include desktop. Summed working sets can count shared pages repeatedly; private memory is not physical RAM. Training-job elapsed time includes loading/validation and is a conservative GPU-budget measure, not a kernel profiler."
+}

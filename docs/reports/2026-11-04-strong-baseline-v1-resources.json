@@ -1,0 +1,652 @@
+{
+  "interval_start": "2026-11-04T09:41:30.723811-06:00",
+  "interval_end": "2026-11-04T17:19:45.086483+00:00",
+  "samples": 193,
+  "gpu_samples": 193,
+  "min_free_ram_gib": 6.651,
+  "min_drive_free_gib": {
+    "C": 31.005,
+    "D": 124.204
+  },
+  "max_sampled_gpu_used_mib": 5101.0,
+  "max_sampled_temperature_c": 63.0,
+  "max_sampled_power_w": 117.19,
+  "mean_sampled_gpu_utilization_pct": 72.78238341968913,
+  "median_sampled_gpu_utilization_pct": 100.0,
+  "max_python_processes": 8,
+  "max_sum_python_working_set_mib": 7893.5199999999995,
+  "max_sum_python_private_mib": 15335.51,
+  "prior_unique_train_seconds": 30274.1,
+  "new_cv_gpu_job_elapsed_seconds": 4793.834137400059,
+  "regression_embedding_gpu_job_seconds": 72.99320369999623,
+  "preflight_boundary_reserve_seconds": 540,
+  "conservative_total_with_reserve_hours": 9.911368705861126,
+  "fold_provenance": {
+    "cv-1": {
+      "run": {
+        "git_sha": "9b1fe42bf8de73c38d14ac597a2da051f365f525",
+        "manifest": "ml/data/external/hass-mendeley/manifest.strong-baseline.cv-1.csv",
+        "manifest_sha256": "786ae84bac43765c634040aedf1bbc0feeefca7c0fe970abac3837056a6ff2b0",
+        "label_task": "ripeness-stage-v1/hass-ri5",
+        "classes": [
+          {
+            "id": "firm",
+            "label": "Firm",
+            "description": "Needs 3 or more days before it is ready."
+          },
+          {
+            "id": "breaking",
+            "label": "Nearly ready",
+            "description": "Expected to be ready in 1 to 3 days."
+          },
+          {
+            "id": "ready",
+            "label": "Ready",
+            "description": "Within a day either side of ready."
+          },
+          {
+            "id": "overripe",
+            "label": "Past ready",
+            "description": "Reached ready a day or more ago."
+          }
+        ],
+        "backbone": "efficientnet_b0",
+        "pretrained": true,
+        "train_samples": 6496,
+        "val_samples": 1142,
+        "device": "cuda",
+        "workers": 2,
+        "amp": true,
+        "env": {
+          "python": "3.13.12",
+          "platform": "Windows-10-10.0.19045-SP0",
+          "numpy": "2.5.4",
+          "torch": "2.15.0+cu132",
+          "torchvision": "0.29.2+cu132",
+          "onnx": "1.23.2",
+          "onnxruntime": "1.31.1",
+          "cuda": "13.2",
+          "gpu": "NVIDIA GeForce RTX 3060"
+        }
+      },
+      "config": {
+        "manifest": "data\\external\\hass-mendeley\\manifest.strong-baseline.cv-1.csv",
+        "out_dir": "runs\\strong-baseline-v1\\cv-1\\cnn",
+        "backbone": "efficientnet_b0",
+        "epochs": 45,
+        "fixed_epochs": 6,
+        "batch_size": 48,
+        "lr": 0.0003,
+        "weight_decay": 0.0001,
+        "input_size": 224,
+        "pretrained": true,
+        "device": "auto",
+        "seed": 1234,
+        "patience": 8,
+        "workers": 2,
+        "max_samples": null,
+        "max_minutes": 206.4316666666667,
+        "label_smoothing": 0.05,
+        "class_weighted": true,
+        "balanced_sampler": true,
+        "amp": true,
+        "deterministic": false,
+        "resume": false,
+        "cache_dir": "ml/runs/_cache/hass-mendeley",
+        "cache_size": 256,
+        "cache_context": 1.15,
+        "augment": true,
+        "crop_jitter": 0.12,
+        "crop_scale": 0.15,
+        "rotation_deg": 15.0,
+        "brightness": 0.2,
+        "contrast": 0.2,
+        "saturation": 0.1,
+        "hue": 0.02,
+        "white_balance": 0.12,
+        "blur_p": 0.25,
+        "jpeg_p": 0.4,
+        "noise_p": 0.25,
+        "bg_replace_p": 0.6
+      },
+      "train_seconds": 717.7
+    },
+    "cv-2": {
+      "run": {
+        "git_sha": "9b1fe42bf8de73c38d14ac597a2da051f365f525",
+        "manifest": "ml/data/external/hass-mendeley/manifest.strong-baseline.cv-2.csv",
+        "manifest_sha256": "fe5c17e601ae2174cdac3bbe4d1b40bb61244ed94fd12c7d111d74a813651d78",
+        "label_task": "ripeness-stage-v1/hass-ri5",
+        "classes": [
+          {
+            "id": "firm",
+            "label": "Firm",
+            "description": "Needs 3 or more days before it is ready."
+          },
+          {
+            "id": "breaking",
+            "label": "Nearly ready",
+            "description": "Expected to be ready in 1 to 3 days."
+          },
+          {
+            "id": "ready",
+            "label": "Ready",
+            "description": "Within a day either side of ready."
+          },
+          {
+            "id": "overripe",
+            "label": "Past ready",
+            "description": "Reached ready a day or more ago."
+          }
+        ],
+        "backbone": "efficientnet_b0",
+        "pretrained": true,
+        "train_samples": 6474,
+        "val_samples": 1142,
+        "device": "cuda",
+        "workers": 2,
+        "amp": true,
+        "env": {
+          "python": "3.13.12",
+          "platform": "Windows-10-10.0.19045-SP0",
+          "numpy": "2.5.4",
+          "torch": "2.15.0+cu132",
+          "torchvision": "0.29.2+cu132",
+          "onnx": "1.23.2",
+          "onnxruntime": "1.31.1",
+          "cuda": "13.2",
+          "gpu": "NVIDIA GeForce RTX 3060"
+        }
+      },
+      "config": {
+        "manifest": "data\\external\\hass-mendeley\\manifest.strong-baseline.cv-2.csv",
+        "out_dir": "runs\\strong-baseline-v1\\cv-2\\cnn",
+        "backbone": "efficientnet_b0",
+        "epochs": 45,
+        "fixed_epochs": 6,
+        "batch_size": 48,
+        "lr": 0.0003,
+        "weight_decay": 0.0001,
+        "input_size": 224,
+        "pretrained": true,
+        "device": "auto",
+        "seed": 1234,
+        "patience": 8,
+        "workers": 2,
+        "max_samples": null,
+        "max_minutes": 193.4269192533331,
+        "label_smoothing": 0.05,
+        "class_weighted": true,
+        "balanced_sampler": true,
+        "amp": true,
+        "deterministic": false,
+        "resume": false,
+        "cache_dir": "ml/runs/_cache/hass-mendeley",
+        "cache_size": 256,
+        "cache_context": 1.15,
+        "augment": true,
+        "crop_jitter": 0.12,
+        "crop_scale": 0.15,
+        "rotation_deg": 15.0,
+        "brightness": 0.2,
+        "contrast": 0.2,
+        "saturation": 0.1,
+        "hue": 0.02,
+        "white_balance": 0.12,
+        "blur_p": 0.25,
+        "jpeg_p": 0.4,
+        "noise_p": 0.25,
+        "bg_replace_p": 0.6
+      },
+      "train_seconds": 683.3
+    },
+    "cv-3": {
+      "run": {
+        "git_sha": "79117287750d2f86fb82e323f56048f94a6d0207",
+        "manifest": "ml/data/external/hass-mendeley/manifest.strong-baseline.cv-3.csv",
+        "manifest_sha256": "fdd1bd089083d948bec3e65802e499883f546fd67b51562340192f2561bb2c41",
+        "label_task": "ripeness-stage-v1/hass-ri5",
+        "classes": [
+          {
+            "id": "firm",
+            "label": "Firm",
+            "description": "Needs 3 or more days before it is ready."
+          },
+          {
+            "id": "breaking",
+            "label": "Nearly ready",
+            "description": "Expected to be ready in 1 to 3 days."
+          },
+          {
+            "id": "ready",
+            "label": "Ready",
+            "description": "Within a day either side of ready."
+          },
+          {
+            "id": "overripe",
+            "label": "Past ready",
+            "description": "Reached ready a day or more ago."
+          }
+        ],
+        "backbone": "efficientnet_b0",
+        "pretrained": true,
+        "train_samples": 6352,
+        "val_samples": 1256,
+        "device": "cuda",
+        "workers": 2,
+        "amp": true,
+        "env": {
+          "python": "3.13.12",
+          "platform": "Windows-10-10.0.19045-SP0",
+          "numpy": "2.5.4",
+          "torch": "2.15.0+cu132",
+          "torchvision": "0.29.2+cu132",
+          "onnx": "1.23.2",
+          "onnxruntime": "1.31.1",
+          "cuda": "13.2",
+          "gpu": "NVIDIA GeForce RTX 3060"
+        }
+      },
+      "config": {
+        "manifest": "data\\external\\hass-mendeley\\manifest.strong-baseline.cv-3.csv",
+        "out_dir": "runs\\strong-baseline-v1\\cv-3\\cnn",
+        "backbone": "efficientnet_b0",
+        "epochs": 45,
+        "fixed_epochs": 6,
+        "batch_size": 48,
+        "lr": 0.0003,
+        "weight_decay": 0.0001,
+        "input_size": 224,
+        "pretrained": true,
+        "device": "auto",
+        "seed": 1234,
+        "patience": 8,
+        "workers": 2,
+        "max_samples": null,
+        "max_minutes": 181.01769330166633,
+        "label_smoothing": 0.05,
+        "class_weighted": true,
+        "balanced_sampler": true,
+        "amp": true,
+        "deterministic": false,
+        "resume": false,
+        "cache_dir": "ml/runs/_cache/hass-mendeley",
+        "cache_size": 256,
+        "cache_context": 1.15,
+        "augment": true,
+        "crop_jitter": 0.12,
+        "crop_scale": 0.15,
+        "rotation_deg": 15.0,
+        "brightness": 0.2,
+        "contrast": 0.2,
+        "saturation": 0.1,
+        "hue": 0.02,
+        "white_balance": 0.12,
+        "blur_p": 0.25,
+        "jpeg_p": 0.4,
+        "noise_p": 0.25,
+        "bg_replace_p": 0.6
+      },
+      "train_seconds": 675.3
+    },
+    "cv-4": {
+      "run": {
+        "git_sha": "bdfd92d2ae27dd88625aa0ee94e46769715d6bc9",
+        "manifest": "ml/data/external/hass-mendeley/manifest.strong-baseline.cv-4.csv",
+        "manifest_sha256": "acaffec105dcd6b38bd03d8656a47bdf00c5280af568f20f09ead4312a07d35c",
+        "label_task": "ripeness-stage-v1/hass-ri5",
+        "classes": [
+          {
+            "id": "firm",
+            "label": "Firm",
+            "description": "Needs 3 or more days before it is ready."
+          },
+          {
+            "id": "breaking",
+            "label": "Nearly ready",
+            "description": "Expected to be ready in 1 to 3 days."
+          },
+          {
+            "id": "ready",
+            "label": "Ready",
+            "description": "Within a day either side of ready."
+          },
+          {
+            "id": "overripe",
+            "label": "Past ready",
+            "description": "Reached ready a day or more ago."
+          }
+        ],
+        "backbone": "efficientnet_b0",
+        "pretrained": true,
+        "train_samples": 6362,
+        "val_samples": 1238,
+        "device": "cuda",
+        "workers": 2,
+        "amp": true,
+        "env": {
+          "python": "3.13.12",
+          "platform": "Windows-10-10.0.19045-SP0",
+          "numpy": "2.5.4",
+          "torch": "2.15.0+cu132",
+          "torchvision": "0.29.2+cu132",
+          "onnx": "1.23.2",
+          "onnxruntime": "1.31.1",
+          "cuda": "13.2",
+          "gpu": "NVIDIA GeForce RTX 3060"
+        }
+      },
+      "config": {
+        "manifest": "data\\external\\hass-mendeley\\manifest.strong-baseline.cv-4.csv",
+        "out_dir": "runs\\strong-baseline-v1\\cv-4\\cnn",
+        "backbone": "efficientnet_b0",
+        "epochs": 45,
+        "fixed_epochs": 6,
+        "batch_size": 48,
+        "lr": 0.0003,
+        "weight_decay": 0.0001,
+        "input_size": 224,
+        "pretrained": true,
+        "device": "auto",
+        "seed": 1234,
+        "patience": 8,
+        "workers": 2,
+        "max_samples": null,
+        "max_minutes": 168.80649265499972,
+        "label_smoothing": 0.05,
+        "class_weighted": true,
+        "balanced_sampler": true,
+        "amp": true,
+        "deterministic": false,
+        "resume": false,
+        "cache_dir": "ml/runs/_cache/hass-mendeley",
+        "cache_size": 256,
+        "cache_context": 1.15,
+        "augment": true,
+        "crop_jitter": 0.12,
+        "crop_scale": 0.15,
+        "rotation_deg": 15.0,
+        "brightness": 0.2,
+        "contrast": 0.2,
+        "saturation": 0.1,
+        "hue": 0.02,
+        "white_balance": 0.12,
+        "blur_p": 0.25,
+        "jpeg_p": 0.4,
+        "noise_p": 0.25,
+        "bg_replace_p": 0.6
+      },
+      "train_seconds": 679.1
+    },
+    "cv-5": {
+      "run": {
+        "git_sha": "bdfd92d2ae27dd88625aa0ee94e46769715d6bc9",
+        "manifest": "ml/data/external/hass-mendeley/manifest.strong-baseline.cv-5.csv",
+        "manifest_sha256": "45b3a0ebec90a74c822bcbddde3e725b26b60eb75783e64a192275ddedcbb1f2",
+        "label_task": "ripeness-stage-v1/hass-ri5",
+        "classes": [
+          {
+            "id": "firm",
+            "label": "Firm",
+            "description": "Needs 3 or more days before it is ready."
+          },
+          {
+            "id": "breaking",
+            "label": "Nearly ready",
+            "description": "Expected to be ready in 1 to 3 days."
+          },
+          {
+            "id": "ready",
+            "label": "Ready",
+            "description": "Within a day either side of ready."
+          },
+          {
+            "id": "overripe",
+            "label": "Past ready",
+            "description": "Reached ready a day or more ago."
+          }
+        ],
+        "backbone": "efficientnet_b0",
+        "pretrained": true,
+        "train_samples": 6282,
+        "val_samples": 1328,
+        "device": "cuda",
+        "workers": 2,
+        "amp": true,
+        "env": {
+          "python": "3.13.12",
+          "platform": "Windows-10-10.0.19045-SP0",
+          "numpy": "2.5.4",
+          "torch": "2.15.0+cu132",
+          "torchvision": "0.29.2+cu132",
+          "onnx": "1.23.2",
+          "onnxruntime": "1.31.1",
+          "cuda": "13.2",
+          "gpu": "NVIDIA GeForce RTX 3060"
+        }
+      },
+      "config": {
+        "manifest": "data\\external\\hass-mendeley\\manifest.strong-baseline.cv-5.csv",
+        "out_dir": "runs\\strong-baseline-v1\\cv-5\\cnn",
+        "backbone": "efficientnet_b0",
+        "epochs": 45,
+        "fixed_epochs": 6,
+        "batch_size": 48,
+        "lr": 0.0003,
+        "weight_decay": 0.0001,
+        "input_size": 224,
+        "pretrained": true,
+        "device": "auto",
+        "seed": 1234,
+        "patience": 8,
+        "workers": 2,
+        "max_samples": null,
+        "max_minutes": 156.4463401166665,
+        "label_smoothing": 0.05,
+        "class_weighted": true,
+        "balanced_sampler": true,
+        "amp": true,
+        "deterministic": false,
+        "resume": false,
+        "cache_dir": "ml/runs/_cache/hass-mendeley",
+        "cache_size": 256,
+        "cache_context": 1.15,
+        "augment": true,
+        "crop_jitter": 0.12,
+        "crop_scale": 0.15,
+        "rotation_deg": 15.0,
+        "brightness": 0.2,
+        "contrast": 0.2,
+        "saturation": 0.1,
+        "hue": 0.02,
+        "white_balance": 0.12,
+        "blur_p": 0.25,
+        "jpeg_p": 0.4,
+        "noise_p": 0.25,
+        "bg_replace_p": 0.6
+      },
+      "train_seconds": 675.1
+    },
+    "storage-T10": {
+      "run": {
+        "git_sha": "bdfd92d2ae27dd88625aa0ee94e46769715d6bc9",
+        "manifest": "ml/data/external/hass-mendeley/manifest.strong-baseline.storage-T10.csv",
+        "manifest_sha256": "f186a57e3d2b45f7760af85e2681cde82a474737c887be39d860e509a3ba765b",
+        "label_task": "ripeness-stage-v1/hass-ri5",
+        "classes": [
+          {
+            "id": "firm",
+            "label": "Firm",
+            "description": "Needs 3 or more days before it is ready."
+          },
+          {
+            "id": "breaking",
+            "label": "Nearly ready",
+            "description": "Expected to be ready in 1 to 3 days."
+          },
+          {
+            "id": "ready",
+            "label": "Ready",
+            "description": "Within a day either side of ready."
+          },
+          {
+            "id": "overripe",
+            "label": "Past ready",
+            "description": "Reached ready a day or more ago."
+          }
+        ],
+        "backbone": "efficientnet_b0",
+        "pretrained": true,
+        "train_samples": 2146,
+        "val_samples": 400,
+        "device": "cuda",
+        "workers": 2,
+        "amp": true,
+        "env": {
+          "python": "3.13.12",
+          "platform": "Windows-10-10.0.19045-SP0",
+          "numpy": "2.5.4",
+          "torch": "2.15.0+cu132",
+          "torchvision": "0.29.2+cu132",
+          "onnx": "1.23.2",
+          "onnxruntime": "1.31.1",
+          "cuda": "13.2",
+          "gpu": "NVIDIA GeForce RTX 3060"
+        }
+      },
+      "config": {
+        "manifest": "data\\external\\hass-mendeley\\manifest.strong-baseline.storage-T10.csv",
+        "out_dir": "runs\\strong-baseline-v1\\storage-T10\\cnn",
+        "backbone": "efficientnet_b0",
+        "epochs": 45,
+        "fixed_epochs": 6,
+        "batch_size": 48,
+        "lr": 0.0003,
+        "weight_decay": 0.0001,
+        "input_size": 224,
+        "pretrained": true,
+        "device": "auto",
+        "seed": 1234,
+        "patience": 8,
+        "workers": 2,
+        "max_samples": null,
+        "max_minutes": 144.13215763333295,
+        "label_smoothing": 0.05,
+        "class_weighted": true,
+        "balanced_sampler": true,
+        "amp": true,
+        "deterministic": false,
+        "resume": false,
+        "cache_dir": "ml/runs/_cache/hass-mendeley",
+        "cache_size": 256,
+        "cache_context": 1.15,
+        "augment": true,
+        "crop_jitter": 0.12,
+        "crop_scale": 0.15,
+        "rotation_deg": 15.0,
+        "brightness": 0.2,
+        "contrast": 0.2,
+        "saturation": 0.1,
+        "hue": 0.02,
+        "white_balance": 0.12,
+        "blur_p": 0.25,
+        "jpeg_p": 0.4,
+        "noise_p": 0.25,
+        "bg_replace_p": 0.6
+      },
+      "train_seconds": 244.7
+    },
+    "storage-T20": {
+      "run": {
+        "git_sha": "26c7793c8ce286dbf923cf72b963b42934b7c005",
+        "manifest": "ml/data/external/hass-mendeley/manifest.strong-baseline.storage-T20.csv",
+        "manifest_sha256": "924a6cf06983a9e59fe9437549c70b9ccba98b4c688286c143e89bf57f953001",
+        "label_task": "ripeness-stage-v1/hass-ri5",
+        "classes": [
+          {
+            "id": "firm",
+            "label": "Firm",
+            "description": "Needs 3 or more days before it is ready."
+          },
+          {
+            "id": "breaking",
+            "label": "Nearly ready",
+            "description": "Expected to be ready in 1 to 3 days."
+          },
+          {
+            "id": "ready",
+            "label": "Ready",
+            "description": "Within a day either side of ready."
+          },
+          {
+            "id": "overripe",
+            "label": "Past ready",
+            "description": "Reached ready a day or more ago."
+          }
+        ],
+        "backbone": "efficientnet_b0",
+        "pretrained": true,
+        "train_samples": 5820,
+        "val_samples": 1152,
+        "device": "cuda",
+        "workers": 2,
+        "amp": true,
+        "env": {
+          "python": "3.13.12",
+          "platform": "Windows-10-10.0.19045-SP0",
+          "numpy": "2.5.4",
+          "torch": "2.15.0+cu132",
+          "torchvision": "0.29.2+cu132",
+          "onnx": "1.23.2",
+          "onnxruntime": "1.31.1",
+          "cuda": "13.2",
+          "gpu": "NVIDIA GeForce RTX 3060"
+        }
+      },
+      "config": {
+        "manifest": "data\\external\\hass-mendeley\\manifest.strong-baseline.storage-T20.csv",
+        "out_dir": "runs\\strong-baseline-v1\\storage-T20\\cnn",
+        "backbone": "efficientnet_b0",
+        "epochs": 45,
+        "fixed_epochs": 6,
+        "batch_size": 48,
+        "lr": 0.0003,
+        "weight_decay": 0.0001,
+        "input_size": 224,
+        "pretrained": true,
+        "device": "auto",
+        "seed": 1234,
+        "patience": 8,
+        "workers": 2,
+        "max_samples": null,
+        "max_minutes": 138.2448173449992,
+        "label_smoothing": 0.05,
+        "class_weighted": true,
+        "balanced_sampler": true,
+        "amp": true,
+        "deterministic": false,
+        "resume": false,
+        "cache_dir": "ml/runs/_cache/hass-mendeley",
+        "cache_size": 256,
+        "cache_context": 1.15,
+        "augment": true,
+        "crop_jitter": 0.12,
+        "crop_scale": 0.15,
+        "rotation_deg": 15.0,
+        "brightness": 0.2,
+        "contrast": 0.2,
+        "saturation": 0.1,
+        "hue": 0.02,
+        "white_balance": 0.12,
+        "blur_p": 0.25,
+        "jpeg_p": 0.4,
+        "noise_p": 0.25,
+        "bg_replace_p": 0.6
+      },
+      "train_seconds": 630.2
+    }
+  },
+  "runner_loaded_source_commit": "7db4fc955cfd5cb239fa2eb74c88d263d5735094",
+  "provenance_note": "The development process loaded its runner at 7db4fc9. Per-fold run.git_sha records HEAD at training completion. Later commits added comparison/regression safeguards and reports; the training recipe and neural training implementation remained unchanged.",
+  "note": "30-second instantaneous samples over the complete follow-up interval, including CPU-only preparation and checks. Board totals include desktop work. Summed working sets may double-count shared pages; private memory is not physical RAM. GPU-job elapsed includes CPU loading/validation/inference and is conservative rather than kernel-active profiling."
+}

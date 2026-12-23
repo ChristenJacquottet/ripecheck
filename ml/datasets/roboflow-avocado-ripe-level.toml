@@ -1,0 +1,17 @@
+name = "roboflow-avocado-ripe-level"
+title = "Avocado-Ripe-Level (Roboflow Universe)"
+kind = "manual-zip"
+source_tag = "roboflow-avocado-ripe-level"
+role = "external-test"    # never train on it: unknown provenance, possible augmented duplicates
+landing = "https://universe.roboflow.com/project-f57gi/avocado-ripe-level"
+license = "CC BY 4.0"
+license_url = "https://creativecommons.org/licenses/by/4.0/"
+citation = "Avocado-Ripe-Level dataset, Roboflow Universe (project-f57gi), CC BY 4.0."
+attribution = "Avocado-Ripe-Level, Roboflow Universe (project-f57gi), CC BY 4.0."
+owner_check = "Provenance and capture conditions are undocumented; exports may contain augmented copies. Use only as an external, out-of-domain test after manual inspection."
+instructions = "Download a 'Folder Structure' classification export from the landing page (free Roboflow account; or set ROBOFLOW_API_KEY and use Roboflow's export), then run: ripecheck-ml datasets import roboflow-avocado-ripe-level --from-zip <export.zip> --accept-license"
+
+[labels]
+label_source = "provided"
+# 'Under' covers both firm and breaking in our task; mapped to firm and flagged in reports.
+provided_map = { "Under" = "firm", "Rip" = "ready", "Over" = "overripe" }

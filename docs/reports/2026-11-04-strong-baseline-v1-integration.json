@@ -1,0 +1,25 @@
+{
+  "integrated_main": "d3a781e7e784bee7b7cf84952df39f8dc9aec5b3",
+  "benchmark_source": "26c7793c8ce286dbf923cf72b963b42934b7c005",
+  "ml_tests": 114,
+  "ml_seconds": 31.31,
+  "web_tests": 144,
+  "web_seconds": 22.95,
+  "e2e_tests": 27,
+  "e2e_seconds": 30.2,
+  "attribution_tests": 7,
+  "commit_hook": "PASS after preferring project Python over Windows Store alias",
+  "cached_hass_record_consistency": "PASS; supplied mapping unchanged",
+  "current_ui_real_validation_parity": {
+    "compared": 16,
+    "with_scores_in_both": 16,
+    "argmax_agreement": 1.0,
+    "max_abs_prob_diff": 5.186177874871856e-06,
+    "status_mismatches": 0,
+    "missing_in_compare": [],
+    "missing_in_primary": []
+  },
+  "current_ui_validation_browser_seconds": 6.5,
+  "test_looks": 2,
+  "current_ui_full_hass_test_parity": "not rerun; frozen test report remains bound to earlier source"
+}

@@ -1,0 +1,296 @@
+{
+  "synthetic": false,
+  "banner": null,
+  "split": "test",
+  "test_set": "manifest.hass-v1.csv sha256:b8e801cda68bb98fbd21d2fd891e524562a870e4d0bcd6561566e70ed5e16b04 split=test",
+  "model": {
+    "ids": [
+      "ripecheck-stage@0.1.0"
+    ],
+    "sha256": "dc10c00dc987bdb1c1f1e8360567b3aa859921f741e5e62119f172ba5fe363bb"
+  },
+  "metrics": {
+    "n": 5192,
+    "status_counts": {
+      "uncertain": 487,
+      "evaluation-result": 4705
+    },
+    "coverage": 0.9062018489984591,
+    "accuracy_all_scored": 0.7588597842835131,
+    "macro_f1_all_scored": 0.7488905880883883,
+    "accuracy_covered": 0.7804463336875664,
+    "macro_f1_covered": 0.7674757355941346,
+    "accuracy_strict": 0.7072419106317411,
+    "macro_recall_strict": 0.7025260289942151,
+    "accuracy_strict_ci95": [
+      0.6913414770170608,
+      0.7230430856534178
+    ],
+    "macro_recall_strict_ci95": [
+      0.6873878898361198,
+      0.7171476250673448
+    ],
+    "per_class_covered": {
+      "firm": {
+        "precision": 0.8269394714407502,
+        "recall": 0.9107981220657277,
+        "f1": 0.8668453976764969,
+        "support": 1065
+      },
+      "breaking": {
+        "precision": 0.6729088639200999,
+        "recall": 0.6613496932515337,
+        "f1": 0.6670792079207921,
+        "support": 815
+      },
+      "ready": {
+        "precision": 0.8221850613154961,
+        "recall": 0.7800105764145955,
+        "f1": 0.8005427408412483,
+        "support": 1891
+      },
+      "overripe": {
+        "precision": 0.7342582710779082,
+        "recall": 0.7366167023554604,
+        "f1": 0.735435595938001,
+        "support": 934
+      }
+    },
+    "confusion_covered": {
+      "labels": [
+        "firm",
+        "breaking",
+        "ready",
+        "overripe"
+      ],
+      "rows_true_cols_pred": [
+        [
+          970,
+          95,
+          0,
+          0
+        ],
+        [
+          203,
+          539,
+          73,
+          0
+        ],
+        [
+          0,
+          167,
+          1475,
+          249
+        ],
+        [
+          0,
+          0,
+          246,
+          688
+        ]
+      ]
+    },
+    "ece_covered": 0.08862310207202428,
+    "adjacent_error_rate_covered": 0.2195536663124336,
+    "severe_error_rate_covered": 0.0,
+    "ordinal_mae_all_scored": 0.24114021571648692,
+    "ordinal_mae_all_scored_ci95": [
+      0.2268459488213046,
+      0.25699550492565065
+    ],
+    "within_one_stage_accuracy_all_scored": 1.0,
+    "within_one_stage_accuracy_all_scored_ci95": [
+      1.0,
+      1.0
+    ],
+    "ordinal_mae_covered": 0.2195536663124336,
+    "ordinal_mae_covered_ci95": [
+      0.20492747399477731,
+      0.23495064741985852
+    ],
+    "within_one_stage_accuracy_covered": 1.0,
+    "within_one_stage_accuracy_covered_ci95": [
+      1.0,
+      1.0
+    ],
+    "within_one_stage_accuracy_strict": 0.9062018489984591,
+    "within_one_stage_accuracy_strict_ci95": [
+      0.898061967588702,
+      0.9143426213570535
+    ],
+    "ordinal_note": "MAE and within-one use ordered class indices, separately for scored and covered; strict within-one counts abstentions/missing as wrong."
+  },
+  "parity": {
+    "compared": 5192,
+    "with_scores_in_both": 5192,
+    "argmax_agreement": 1.0,
+    "max_abs_prob_diff": 1.6482840314913094e-05,
+    "status_mismatches": 0,
+    "missing_in_compare": [],
+    "missing_in_primary": []
+  },
+  "significance": {
+    "baseline": "baseline-foreground-hgb",
+    "metric": "macro_recall_strict",
+    "delta": -0.034308728575481506,
+    "ci95": [
+      -0.05035631064251207,
+      -0.017866818501542703
+    ],
+    "p_one_sided": 1.0,
+    "n_boot": 1000,
+    "baseline_macro_recall_strict": 0.7368347575696966
+  },
+  "baseline_selection": {
+    "selected": "baseline-foreground-hgb",
+    "candidate_scores": {
+      "baseline-color": 0.7600754028895305,
+      "baseline-foreground-hgb": 0.7836143647006198
+    },
+    "metric": "macro_recall_strict",
+    "scope": "train+val",
+    "protocol": "5-fold fruit-grouped pooled out-of-fold strict macro recall on original train+val; fixed recipes; storage holdouts diagnostic only",
+    "manifest_sha256": "b8e801cda68bb98fbd21d2fd891e524562a870e4d0bcd6561566e70ed5e16b04"
+  },
+  "split_report": {
+    "train": {
+      "samples": 7808,
+      "fruits": 230,
+      "sessions": [
+        "T10",
+        "T20"
+      ],
+      "class_samples": {
+        "firm": 2004,
+        "breaking": 1098,
+        "ready": 3244,
+        "overripe": 1462
+      },
+      "class_fruits": {
+        "firm": 230,
+        "breaking": 220,
+        "ready": 214,
+        "overripe": 194
+      }
+    },
+    "val": {
+      "samples": 1710,
+      "fruits": 47,
+      "sessions": [
+        "T10",
+        "T20"
+      ],
+      "class_samples": {
+        "firm": 456,
+        "breaking": 232,
+        "ready": 712,
+        "overripe": 310
+      },
+      "class_fruits": {
+        "firm": 47,
+        "breaking": 43,
+        "ready": 42,
+        "overripe": 40
+      }
+    },
+    "test": {
+      "samples": 5192,
+      "fruits": 201,
+      "sessions": [
+        "T10",
+        "T20",
+        "Tam"
+      ],
+      "class_samples": {
+        "firm": 1108,
+        "breaking": 898,
+        "ready": 2094,
+        "overripe": 1092
+      },
+      "class_fruits": {
+        "firm": 201,
+        "breaking": 192,
+        "ready": 190,
+        "overripe": 176
+      }
+    },
+    "unseen_test_sessions": [
+      "Tam"
+    ]
+  },
+  "gate": {
+    "pass": false,
+    "criteria": [
+      {
+        "criterion": "real (non-synthetic) data",
+        "value": true,
+        "threshold": true,
+        "pass": true
+      },
+      {
+        "criterion": "min test fruits per class",
+        "value": 176,
+        "threshold": 30,
+        "pass": true
+      },
+      {
+        "criterion": "macro recall CI95 low (strict)",
+        "value": 0.6873878898361198,
+        "threshold": 0.7,
+        "pass": false
+      },
+      {
+        "criterion": "ECE (covered)",
+        "value": 0.08862310207202428,
+        "threshold": 0.08,
+        "pass": false
+      },
+      {
+        "criterion": "coverage",
+        "value": 0.9062018489984591,
+        "threshold": 0.6,
+        "pass": true
+      },
+      {
+        "criterion": "severe error rate (covered)",
+        "value": 0.0,
+        "threshold": 0.05,
+        "pass": true
+      },
+      {
+        "criterion": "browser\u2194python argmax agreement",
+        "value": 1.0,
+        "threshold": 0.99,
+        "pass": true
+      },
+      {
+        "criterion": "browser\u2194python max prob diff",
+        "value": 1.6482840314913094e-05,
+        "threshold": 0.02,
+        "pass": true
+      },
+      {
+        "criterion": "strongest simple baseline frozen on train+val",
+        "value": "baseline-foreground-hgb",
+        "threshold": "validated baseline selection",
+        "pass": true
+      },
+      {
+        "criterion": "\u0394 strict macro recall vs baseline-foreground-hgb (CI95 low)",
+        "value": -0.05035631064251207,
+        "threshold": "> 0.0",
+        "pass": false
+      },
+      {
+        "criterion": "test has an unseen capture session",
+        "value": [
+          "Tam"
+        ],
+        "threshold": "\u22651",
+        "pass": true
+      }
+    ],
+    "thresholds_are_proposals": true
+  },
+  "summary": "n=5192, coverage=0.906, strict macro recall=0.703 (CI95 0.687\u20130.717), gate FAIL"
+}

@@ -1,0 +1,93 @@
+{
+  "target": "days to first OBSERVED provided stage 4; eligible pre-event photos only",
+  "target_note": "Original days_to_ready is stage-3-based and is not used. Fruits never observed at stage 4 are right-censored/excluded; post-event photos excluded. This is not measured eating readiness or a phone forecast.",
+  "manifest_sha256": "b8e801cda68bb98fbd21d2fd891e524562a870e4d0bcd6561566e70ed5e16b04",
+  "pool_samples": 9518,
+  "eligible_samples": 5465,
+  "eligible_fruits": 243,
+  "excluded_samples": 4053,
+  "no_observed_stage4_fruits": 34,
+  "predictors": "1280-dimensional frozen ImageNet EfficientNet-B0 embedding; no ripeness-fine-tuned weights",
+  "head": "zero-initialized linear, SmoothL1, AdamW lr=0.01 weight_decay=0.01, 400 fixed epochs; CPU; train-fold standardization and target scaling; nonnegative predictions",
+  "cv": "5-fold GroupKFold by fruit; fixed head recipe; no model/epoch selection on outer targets",
+  "metrics": {
+    "cnn-regression-head": {
+      "mae_days": 2.6703455466532557,
+      "mae_days_ci95": [
+        2.5615125858830163,
+        2.7832673236551106
+      ]
+    },
+    "foreground-hgb-regressor": {
+      "mae_days": 1.904100176973588,
+      "mae_days_ci95": [
+        1.8148489295057568,
+        2.0063664733272195
+      ]
+    },
+    "train-median": {
+      "mae_days": 3.9921936269526612,
+      "mae_days_ci95": [
+        3.8704738176126448,
+        4.110540920294638
+      ]
+    }
+  },
+  "folds": [
+    {
+      "fold": 1,
+      "fit_fruits": 195,
+      "evaluation_fruits": 48,
+      "mae_days": {
+        "cnn-regression-head": 2.669789174168684,
+        "foreground-hgb-regressor": 1.9530724123073706,
+        "train-median": 4.000171795361875
+      }
+    },
+    {
+      "fold": 2,
+      "fit_fruits": 195,
+      "evaluation_fruits": 48,
+      "mae_days": {
+        "cnn-regression-head": 2.7268522528688233,
+        "foreground-hgb-regressor": 1.864227571305063,
+        "train-median": 3.9855081655623517
+      }
+    },
+    {
+      "fold": 3,
+      "fit_fruits": 194,
+      "evaluation_fruits": 49,
+      "mae_days": {
+        "cnn-regression-head": 2.72161914192721,
+        "foreground-hgb-regressor": 2.018903306787313,
+        "train-median": 3.998111718882124
+      }
+    },
+    {
+      "fold": 4,
+      "fit_fruits": 194,
+      "evaluation_fruits": 49,
+      "mae_days": {
+        "cnn-regression-head": 2.645518770327569,
+        "foreground-hgb-regressor": 1.8530299521920757,
+        "train-median": 3.9944572869101975
+      }
+    },
+    {
+      "fold": 5,
+      "fit_fruits": 194,
+      "evaluation_fruits": 49,
+      "mae_days": {
+        "cnn-regression-head": 2.5882038749499348,
+        "foreground-hgb-regressor": 1.8313091930965062,
+        "train-median": 3.9827250708185353
+      }
+    }
+  ],
+  "embedding_gpu_job_seconds": 72.99320369999623,
+  "total_conservative_gpu_hours": 9.911368705861126,
+  "test_looks_used_by_regression": 0,
+  "final_head": "ml/runs/strong-baseline-v1/days-to-stage4-head.npz",
+  "final_head_sha256": "43ca19a4c6e32565a77a6f9caf17fa19cefb8a84e547cd319641033afe73ce29"
+}

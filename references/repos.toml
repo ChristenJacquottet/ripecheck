@@ -1,0 +1,95 @@
+# Prior-art repositories reviewed for RipeCheck. Pinned to the commit we read.
+# Licence is as reported by GitHub search/clone on 2026-11-04 (NONE = no licence = all rights reserved).
+# These are NEVER vendored into this repo: `python scripts/fetch-references.py` clones them
+# into references/_src/ (git-ignored) for reading. Do not run their code or copy it here.
+
+[[repo]]
+name = "Avocado_ripe_detector"
+url = "https://github.com/Tongtong828/Avocado_ripe_detector"
+commit = "00d4d2df6697f1d6377a2a7f9a8b94ef03df329b"
+license = "NONE"
+why = "Flutter + TFLite app with a trained 3-class model on the Hass dataset (cited by the owner's Codex review)."
+
+[[repo]]
+name = "AvocadoRipenessResearch"
+url = "https://github.com/Arshyi/AvocadoRipenessResearch"
+commit = "5e61159a1764efe6831c5e8b1d6deff19fb5bb30"
+license = "MIT (code) + CC BY 4.0 (reports, tables, figures, model)"
+why = "Hass-dataset research with fruit-grouped baselines, bootstrap CIs and storage-group holdouts. The strongest comparable prior art."
+
+[[repo]]
+name = "avocado-vision"
+url = "https://github.com/RachaCodez/avocado-vision"
+commit = "7c5ccc9e05c35f8a3b1a0dcec4bc29723a4dce46"
+license = "MIT"
+why = "EfficientNetV2-M pipeline for Hass ripeness."
+
+[[repo]]
+name = "avocado-ripening"
+url = "https://github.com/lepcodes/avocado-ripening"
+commit = "c1863601c6141717484bb5549131211fec5cf4dd"
+license = "NONE"
+why = "Deep-learning API predicting shelf life from a photo."
+
+[[repo]]
+name = "avocado-ripening-ui"
+url = "https://github.com/lepcodes/avocado-ripening-ui"
+commit = "664e040de0758119551f01f9c92268a48618d554"
+license = "NONE"
+why = "TypeScript UI for the shelf-life API above."
+
+[[repo]]
+name = "avocado-ripeness"
+url = "https://github.com/ZOE-YO618/avocado-ripeness"
+commit = "c80da566b0acae504623ad237bdb12d8eb3bfed3"
+license = "MIT"
+why = "HSV colour features + linear regression (closest to our colour baseline). GitHub reports NOASSERTION; the LICENSE file is MIT."
+
+[[repo]]
+name = "Hass-Avocado-RIpeness-detection"
+url = "https://github.com/SamuelGaPat/Hass-Avocado-RIpeness-detection"
+commit = "11fdaba41fa54a0ff94653b34d094f3bd0065f13"
+license = "NONE"
+why = "Hass ripeness detection."
+
+[[repo]]
+name = "Ripeness-Level-Detection-of-Avocado-Fruit-Using-Image-Processing-Technology"
+url = "https://github.com/Kuma2438/Ripeness-Level-Detection-of-Avocado-Fruit-Using-Image-Processing-Technology"
+commit = "12eeedd764fe3665adc2a88b170cfbfd80e0ed99"
+license = "NONE"
+why = "Thesis project: image-processing ripeness levels. README shows an MIT badge but the repository has no LICENSE file."
+
+[[repo]]
+name = "Avocado_Research"
+url = "https://github.com/adico103/Avocado_Research"
+commit = "0cace13586807ce180a60d0f5226a2325a3ef6a5"
+license = "NONE"
+why = "Ripening-day estimation from hyperspectral imaging."
+
+[[repo]]
+name = "avocado-ripening-classification"
+url = "https://github.com/SivakumarEekalpa/avocado-ripening-classification"
+commit = "97596dff9a88e7283800fc100bd199a9f93b8307"
+license = "NONE"
+why = "Classical ML + CNN ripening-stage classification (one of several Oct-2026 course projects)."
+
+[[repo]]
+name = "avocados_ripeness"
+url = "https://github.com/miguelestradam3/avocados_ripeness"
+commit = "5f86c23b0db2ed1542620d1098626f6163d4193a"
+license = "MIT"
+why = "Tabular Kaggle avocado-ripeness data (firmness, hue, etc.), not images."
+
+[[repo]]
+name = "Avocado-Ripening-Stage-Detection-Classification"
+url = "https://github.com/Abinayanatraj/Avocado-Ripening-Stage-Detection-Classification"
+commit = "2c304e06d1eb26f5af28cc920de2799ecc8eac53"
+license = "NONE"
+why = "Ripening stage detection and classification."
+
+[[repo]]
+name = "Avocado_Ripening_Classification"
+url = "https://github.com/Electron910/Avocado_Ripening_Classification"
+commit = "e967347f16fad00756938d34f6016e53b94e3e2b"
+license = "NONE"
+why = "Ripening classification notebook (course project)."

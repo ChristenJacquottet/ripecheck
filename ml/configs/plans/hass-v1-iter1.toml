@@ -1,0 +1,108 @@
+# Full GPU run on the Hass dataset. Model selection uses VALIDATION macro-F1 only; the test
+# split is evaluated once, for the selected candidate.
+name = "hass-v1-iter1"
+description = "Hass validation iteration 1: learning-rate neighbours and longer Small schedule"
+require_approvals = true
+
+[data]
+dataset = "hass-mendeley"
+holdout_sessions = ["Tam"]          # ambient-storage fruits only in test (unseen session)
+split_ratios = [0.7, 0.15, 0.15]
+split_seed = "ripecheck-v1"
+
+[budget]
+max_configs = 9
+max_hours = 11.85
+max_test_looks = 3
+
+[defaults]
+pretrained = true
+epochs = 30
+batch_size = 64
+lr = 0.0005
+weight_decay = 0.0001
+patience = 6
+workers = 2                    # bounded Windows loader memory; train + val keep separate pools
+amp = true
+deterministic = false          # cuDNN autotuning for speed; seeds still fixed
+balanced_sampler = true
+cache_size = 256
+white_balance = 0.12
+blur_p = 0.25
+jpeg_p = 0.4
+noise_p = 0.25
+bg_replace_p = 0.6
+rotation_deg = 15.0
+crop_jitter = 0.12
+crop_scale = 0.15
+
+# Ordered by expected value per GPU-hour; the orchestrator runs them in this order and
+# stops at max_configs or max_hours.
+[[search]]
+name = "mnv3s-lr5e-4"
+backbone = "mobilenet_v3_small"
+
+[[search]]
+name = "mnv3l-lr5e-4"
+backbone = "mobilenet_v3_large"
+
+[[search]]
+name = "effb0-lr3e-4"
+backbone = "efficientnet_b0"
+lr = 0.0003
+batch_size = 48
+
+[[search]]
+name = "mnv3l-lr2e-4-strongaug"
+backbone = "mobilenet_v3_large"
+lr = 0.0002
+bg_replace_p = 0.8
+white_balance = 0.18
+
+[[search]]
+name = "mnv3s-lr1e-3-noaug-bg"
+backbone = "mobilenet_v3_small"
+lr = 0.001
+bg_replace_p = 0.0
+
+[[search]]
+name = "effb0-lr3e-4-long"
+backbone = "efficientnet_b0"
+lr = 0.0003
+batch_size = 48
+epochs = 45
+patience = 8
+
+
+# Validation-only next experiments. The completed six configurations are reused locally;
+# their original training times remain in the cumulative budget. No test tuning.
+[[search]]
+name = "effb0-lr15e-5-long"
+backbone = "efficientnet_b0"
+lr = 0.00015
+batch_size = 48
+epochs = 45
+patience = 8
+
+[[search]]
+name = "effb0-lr6e-4-long"
+backbone = "efficientnet_b0"
+lr = 0.0006
+batch_size = 48
+epochs = 45
+patience = 8
+
+[[search]]
+name = "mnv3s-lr1e-3-noaug-bg-long"
+backbone = "mobilenet_v3_small"
+lr = 0.001
+bg_replace_p = 0.0
+epochs = 60
+patience = 10
+[export]
+model_id = "ripecheck-stage"
+version = "0.1.0"
+min_confidence = 0.6
+
+[evaluate]
+browser = "required"

@@ -1,0 +1,43 @@
+# 'Hass' Avocado Ripening Photographic Dataset (Mendeley Data, 2024).
+# Observed and verified by ripecheck-ml on 2026-11-04 (see docs/datasets/hass-mendeley.md).
+name = "hass-mendeley"
+title = "'Hass' Avocado Ripening Photographic Dataset"
+kind = "mendeley"
+role = "train"            # train/val/test source (studio domain)
+source_tag = "mendeley-hass-2024"   # value written to the manifest `source` column
+mendeley_id = "3xd9n945v8"
+version = 1
+doi = "10.17632/3xd9n945v8.1"
+landing = "https://data.mendeley.com/datasets/3xd9n945v8/1"
+license = "CC BY 4.0"
+license_url = "https://creativecommons.org/licenses/by/4.0/"
+citation = "Xavier, P., Rodrigues, P., Silva, C. L. M. (2024). 'Hass' Avocado Ripening Photographic Dataset. Mendeley Data, V1. https://doi.org/10.17632/3xd9n945v8.1"
+attribution = "Images: 'Hass' Avocado Ripening Photographic Dataset, Xavier, Rodrigues & Silva (CBQF Porto), Mendeley Data V1, doi:10.17632/3xd9n945v8.1, CC BY 4.0. Cropped and resized for training."
+owner_check = "The Mendeley site footer says 'All rights are reserved, including those for text and data mining, AI training'. That is site-wide boilerplate; the dataset's own licence field is CC BY 4.0 (permits any use with attribution). Owner: confirm you are comfortable relying on the dataset licence (ml/configs/owner-approvals.toml: hass_license_accepted)."
+
+[download]
+zip_url = "https://data.mendeley.com/public-api/zip/3xd9n945v8/download/1"
+# Observed 2026-11-04. Mendeley may regenerate the zip; a mismatch is a warning, the
+# spreadsheet hash and image count below are hard checks.
+zip_sha256_observed = "fb14c3d8c6fb59a20bffb579a5fe97c7eba7030f4420882e8a75b575ff0c5bb6"
+zip_bytes_observed = 418384370
+root_folder = "Hass Avocado Ripening Photographic Dataset"
+image_folder = "Avocado Ripening Dataset"
+spreadsheet = "Avocado Ripening Dataset.xlsx"
+spreadsheet_sha256 = "f8abeaba6eedf67869907b3a71ee132cd89b42bb3dcce6b25ddb22e6269b51a7"
+image_count = 14710
+
+[capture]
+device = "Canon EOS 60D studio"
+lighting = "studio lightbox 5500K"
+cultivar = "Hass"
+
+[labels]
+# Provided 5-stage Ripening Index → RipeCheck 4-stage task. OWNER DECISION: whether stage 3
+# ("Ripe, first phase", resists mashing) counts as "ready" together with stage 4 ("Ripe,
+# second phase", peak). Change here and re-run `ripecheck-ml datasets import hass-mendeley`.
+label_source = "provided"
+provided_map = { "1" = "firm", "2" = "breaking", "3" = "ready", "4" = "ready", "5" = "overripe" }
+# days_to_ready (informational) = ready_day - photo_day, where ready_day is the first day
+# the fruit was classified at stage >= ready_stage_min.
+ready_stage_min = 3
