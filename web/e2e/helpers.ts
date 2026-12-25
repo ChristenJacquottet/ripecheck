@@ -3,11 +3,30 @@ import { fileURLToPath } from 'node:url';
 
 export const fixture = (name: string) => fileURLToPath(new URL(`./fixtures/${name}`, import.meta.url));
 
+/** Opens the app and clicks past the desktop phone-handoff gate when on a desktop viewport. */
+export async function openScanner(page: Page, url = './') {
+  await page.goto(url);
+  await passDesktopGateIfShown(page);
+}
+
+/** If the desktop phone-handoff screen is currently shown, clicks the 1-click desktop bypass. */
+export async function passDesktopGateIfShown(page: Page) {
+  const continueBtn = page.getByTestId('desktop-continue');
+  if (await continueBtn.isVisible()) {
+    await continueBtn.click();
+  }
+}
+
 export async function uploadFile(page: Page, name: string) {
   await page.getByTestId('file-input').setInputFiles(fixture(name));
 }
 
+/** Opens CropEditor (via "Adjust crop" if currently on the result sheet) and sets exact pixel coordinates. */
 export async function setCrop(page: Page, crop: { x: number; y: number; size: number }) {
+  if (!(await page.getByTestId('crop-frame').isVisible())) {
+    await page.getByRole('button', { name: 'Adjust crop' }).click();
+    await expect(page.getByTestId('crop-frame')).toBeVisible();
+  }
   const details = page.locator('details.exact-crop');
   if (!(await details.evaluate((d: HTMLDetailsElement) => d.open))) await details.locator('summary').click();
   // size first so the x/y clamps use the final size
@@ -32,9 +51,19 @@ export async function meanColor(page: Page): Promise<[number, number, number]> {
   return [Number(m![1]), Number(m![2]), Number(m![3])];
 }
 
+/** Triggers analysis from CropEditor if open, or returns the already-rendered auto-analysis outcome. */
 export async function analyse(page: Page) {
-  await page.getByRole('button', { name: /^Analyse/ }).click();
+  if (await page.getByTestId('crop-frame').isVisible()) {
+    await page.getByRole('button', { name: /^Analyse/ }).click();
+  }
   return page.getByTestId('analysis-outcome');
+}
+
+/** Opens Settings and runs a built-in procedural sample by its title. */
+export async function pickSampleFromSettings(page: Page, title: string) {
+  await page.getByRole('button', { name: 'Settings' }).click();
+  await expect(page.getByTestId('sample-gallery')).toBeVisible();
+  await page.getByRole('button', { name: new RegExp(`^Try sample: ${title}\\.`) }).click();
 }
 
 /** Fails the test if the page logs a Content-Security-Policy violation (fonts, styles, wasm…). */

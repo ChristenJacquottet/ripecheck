@@ -90,3 +90,27 @@ export function coverReticleToSource(container: Size, frame: Size, fraction: num
   const cy = frame.height / 2;
   return clampSquareCrop({ x: cx - side / 2, y: cy - side / 2, width: side, height: side }, frame);
 }
+
+/**
+ * Inverse of `coverReticleToSource`: maps a source-pixel square crop back to overlay
+ * percentages over an `object-fit: cover` container (mirrored horizontally when requested,
+ * e.g. for a front-facing preview).
+ */
+export function cropToCoverOverlayPercent(
+  crop: CropRect,
+  frame: Size,
+  container: Size,
+  mirrorX = false,
+): { left: number; top: number; width: number; height: number } {
+  assertPositiveSize(frame);
+  assertPositiveSize(container);
+  const scale = Math.max(container.width / frame.width, container.height / frame.height);
+  const offsetX = (container.width - frame.width * scale) / 2;
+  const offsetY = (container.height - frame.height * scale) / 2;
+  const widthPct = ((crop.width * scale) / container.width) * 100;
+  const heightPct = ((crop.height * scale) / container.height) * 100;
+  const rawLeft = ((offsetX + crop.x * scale) / container.width) * 100;
+  const left = mirrorX ? 100 - rawLeft - widthPct : rawLeft;
+  const top = ((offsetY + crop.y * scale) / container.height) * 100;
+  return { left, top, width: widthPct, height: heightPct };
+}

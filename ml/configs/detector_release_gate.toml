@@ -1,0 +1,23 @@
+# Stage-1 avocado detector release gate — PROPOSED thresholds.
+# These are owner decisions to be reviewed, NOT claims about any detector's performance.
+# A detector may be promoted to kind="released" only after `ripecheck-ml detector evaluate`
+# reports PASS on every criterion against an untouched, non-synthetic held-out dataset.
+
+[gate]
+# Synthetic data can prove software plumbing only, never real-world avocado detection.
+require_non_synthetic = true
+# Require at least one held-out phone-domain positive sample before release.
+require_phone_domain = true
+# Statistical power on the held-out evaluation split.
+min_test_positive_images = 50
+min_test_negative_images = 50
+# Single-class avocado detection quality at IoU >= 0.50.
+min_ap50 = 0.85
+min_recall = 0.90
+# Maximum fraction of non-avocado hard-negative frames triggering >= 1 detection above threshold.
+max_false_positive_rate_non_avocado = 0.05
+# Maximum mean inference latency (ms) on CPU ONNX Runtime reference hardware.
+max_mean_latency_ms = 80.0
+# PyTorch <-> ONNX Runtime raw output parity bound.
+require_onnx_parity = true
+max_onnx_parity_abs_diff = 0.0001

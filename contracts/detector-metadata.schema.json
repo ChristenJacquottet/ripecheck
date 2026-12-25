@@ -1,0 +1,262 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/christenjacquottet/ripecheck/contracts/detector-metadata.schema.json",
+  "title": "RipeCheck avocado detector metadata v1",
+  "description": "Shared metadata contract for Stage-1 single-class avocado bounding-box detectors across Python, Web (ONNX Runtime Web), and iOS (Core ML). Cross-field rules (box-fraction ordering, release-gate requirements, checksums) are enforced in code.",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "type": "string",
+      "const": "ripecheck-detector-v1"
+    },
+    "modelId": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]{1,63}$"
+    },
+    "modelVersion": {
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+(?:-[0-9A-Za-z.-]+)?$"
+    },
+    "kind": {
+      "type": "string",
+      "enum": [
+        "fixture",
+        "candidate",
+        "released"
+      ]
+    },
+    "createdAt": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+    },
+    "filename": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*\\.onnx$"
+    },
+    "sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "bytes": {
+      "type": "integer",
+      "exclusiveMinimum": 0,
+      "maximum": 9007199254740991
+    },
+    "className": {
+      "type": "string",
+      "const": "avocado"
+    },
+    "inputName": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "outputName": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "outputLayout": {
+      "type": "string",
+      "enum": [
+        "cxcywh_conf_1x5xN",
+        "xyxy_conf_cls_1xNx6"
+      ]
+    },
+    "inputSize": {
+      "type": "integer",
+      "minimum": 64,
+      "maximum": 1024,
+      "multipleOf": 32
+    },
+    "letterboxPadValue": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 255
+    },
+    "confidenceThreshold": {
+      "type": "number",
+      "exclusiveMinimum": 0,
+      "maximum": 1
+    },
+    "nmsIouThreshold": {
+      "type": "number",
+      "exclusiveMinimum": 0,
+      "maximum": 1
+    },
+    "cropPaddingFraction": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "minBoxFraction": {
+      "type": "number",
+      "exclusiveMinimum": 0,
+      "maximum": 1
+    },
+    "maxBoxFraction": {
+      "type": "number",
+      "exclusiveMinimum": 0,
+      "maximum": 1
+    },
+    "evaluation": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": [
+            "not-evaluated",
+            "failed",
+            "passed"
+          ]
+        },
+        "dataset": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "report": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "map50": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 1
+        },
+        "recall": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 1
+        },
+        "falsePositiveRateOnNonAvocado": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 1
+        }
+      },
+      "required": [
+        "status",
+        "dataset",
+        "report",
+        "map50",
+        "recall",
+        "falsePositiveRateOnNonAvocado"
+      ],
+      "additionalProperties": false
+    },
+    "license": {
+      "type": "object",
+      "properties": {
+        "model": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "data": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240
+        },
+        "attribution": {
+          "type": "string",
+          "maxLength": 1000
+        }
+      },
+      "required": [
+        "model",
+        "data",
+        "attribution"
+      ],
+      "additionalProperties": false
+    },
+    "coreml": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "packageName": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*\\.mlpackage$"
+        },
+        "packageSha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "packageBytes": {
+          "type": "integer",
+          "exclusiveMinimum": 0,
+          "maximum": 9007199254740991
+        },
+        "fileCount": {
+          "type": "integer",
+          "exclusiveMinimum": 0,
+          "maximum": 100000
+        },
+        "precision": {
+          "type": "string",
+          "const": "float32"
+        },
+        "deploymentTarget": {
+          "type": "string",
+          "pattern": "^iOS(1[5-9]|2\\d)$"
+        },
+        "parityReportSha256": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      },
+      "required": [
+        "packageName",
+        "packageSha256",
+        "packageBytes",
+        "fileCount",
+        "precision",
+        "deploymentTarget",
+        "parityReportSha256"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "modelId",
+    "modelVersion",
+    "kind",
+    "createdAt",
+    "filename",
+    "sha256",
+    "bytes",
+    "className",
+    "inputName",
+    "outputName",
+    "outputLayout",
+    "inputSize",
+    "letterboxPadValue",
+    "confidenceThreshold",
+    "nmsIouThreshold",
+    "cropPaddingFraction",
+    "minBoxFraction",
+    "maxBoxFraction",
+    "evaluation",
+    "license"
+  ],
+  "additionalProperties": false
+}

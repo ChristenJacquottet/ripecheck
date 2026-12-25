@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { clampSquareCrop, coverReticleToSource, cropToOverlayPercent, defaultCrop, displayDeltaToSource, moveCrop, resizeCrop } from './geometry';
+import { clampSquareCrop, coverReticleToSource, cropToCoverOverlayPercent, cropToOverlayPercent, defaultCrop, displayDeltaToSource, moveCrop, resizeCrop } from './geometry';
 
 describe('crop geometry', () => {
   it('default crop is a centred square, 80% of the short side', () => {
@@ -66,5 +66,18 @@ describe('coverReticleToSource', () => {
   it('clamps to the frame when the reticle is larger than the visible frame', () => {
     const c = coverReticleToSource({ width: 400, height: 400 }, { width: 300, height: 200 }, 1);
     expect(c).toEqual({ x: 50, y: 0, width: 200, height: 200 });
+  });
+
+  it('round-trips back to overlay percentages via cropToCoverOverlayPercent', () => {
+    const container = { width: 390, height: 520 };
+    const frame = { width: 1920, height: 1080 };
+    const crop = coverReticleToSource(container, frame, 0.6);
+    const pct = cropToCoverOverlayPercent(crop, frame, container);
+    expect(pct.width).toBeCloseTo(60, 0);
+    expect(pct.left + pct.width / 2).toBeCloseTo(50, 0);
+    expect(pct.top + pct.height / 2).toBeCloseTo(50, 0);
+    const mirrored = cropToCoverOverlayPercent({ x: 200, y: 200, width: 400, height: 400 }, frame, container, true);
+    const unmirrored = cropToCoverOverlayPercent({ x: 200, y: 200, width: 400, height: 400 }, frame, container, false);
+    expect(mirrored.left + mirrored.width + unmirrored.left).toBeCloseTo(100, 5);
   });
 });

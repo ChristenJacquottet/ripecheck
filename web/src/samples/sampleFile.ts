@@ -20,16 +20,3 @@ export async function sampleFile(id: SampleId, doc: Document = document): Promis
     releaseCanvas(canvas);
   }
 }
-
-const thumbs = new Map<string, ImageData>();
-
-/** Small rendering of a sample for the gallery (cached; same drawing, smaller). */
-export function sampleThumbnail(id: SampleId, width: number, height: number): ImageData {
-  const key = `${id}@${width}x${height}`;
-  let data = thumbs.get(key);
-  if (!data) {
-    data = new ImageData(renderSample(SAMPLE_BY_ID[id], width, height), width, height);
-    thumbs.set(key, data);
-  }
-  return data;
-}
