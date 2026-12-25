@@ -4,7 +4,7 @@ import type { AddressInfo } from 'node:net';
 import { extname, join, normalize, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { expect, test, type Page } from '@playwright/test';
-import { watchCsp } from './helpers';
+import { passDesktopGateIfShown, pickSampleFromSettings, watchCsp } from './helpers';
 
 /**
  * Offline use and updates of the production build through its service worker
@@ -60,7 +60,8 @@ test('after one online visit the app opens and walks a sample through with no ne
   await context.setOffline(true);
   const nav = await page.reload();
   expect(nav?.fromServiceWorker(), 'page served by the service worker').toBe(true);
-  await page.getByRole('button', { name: /^Try sample: Ripe\./ }).click();
+  await passDesktopGateIfShown(page);
+  await pickSampleFromSettings(page, 'Ripe');
   await expect(page.getByTestId('shopper-headline')).toHaveText('No ripeness model yet');
   await expect(page.getByTestId('sample-walkthrough')).toBeVisible();
 
@@ -75,17 +76,17 @@ test('a model loaded on a controlled online visit keeps working offline (simulat
   // Now controlled: this visit's runtime and model requests go through the service worker,
   // which keeps a copy of each.
   await page.reload();
-  await expect(page.getByTestId('model-chip')).toHaveText(/ripecheck-synthetic-fixture/);
+  await expect(page.getByTestId('model-chip')).toHaveAttribute('data-model', /ripecheck-synthetic-fixture/);
 
   await context.setOffline(true);
   const failed: string[] = [];
   page.on('requestfailed', (r) => failed.push(r.url()));
   const nav = await page.reload();
   expect(nav?.fromServiceWorker(), 'page served by the service worker').toBe(true);
-  await expect(page.getByTestId('model-chip')).toHaveText(/ripecheck-synthetic-fixture/);
+  await expect(page.getByTestId('model-chip')).toHaveAttribute('data-model', /ripecheck-synthetic-fixture/);
   // Still in the worker: its module, the runtime and the model all came from the cache.
   await expect(page.getByTestId('model-chip')).toHaveAttribute('data-executor', 'worker');
-  await page.getByRole('button', { name: /^Try sample: Firm\./ }).click();
+  await pickSampleFromSettings(page, 'Firm');
   await expect(page.getByTestId('analysis-outcome')).toHaveAttribute('data-status', 'simulated-result');
   await expect(page.getByTestId('provenance-label')).toHaveText('Simulated output — not a ripeness assessment');
   expect(failed).toEqual([]);

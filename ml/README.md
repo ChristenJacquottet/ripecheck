@@ -59,12 +59,14 @@ All commands run as `uv run ripecheck-ml <command>` (or `uv run python -m ripech
 | `train --manifest M --out RUN [--pretrained] [--device auto]` | Fine-tunes MobileNetV3-Small |
 | `calibrate --run RUN` | Temperature scaling on validation logits |
 | `export --run RUN --out DIR --kind smoke\|candidate` | Writes ONNX + `model.json`, then checks torch↔onnxruntime parity |
+| `export-coreml --run RUN --out DIR --kind smoke\|candidate` | Writes `RipeCheck.mlpackage` + `coreml.json` sidecar alongside strict v1 `model.json` (`--extra coreml`, iOS16, `float32`, CPU ONNX parity) |
 | `predict --model DIR --manifest M --out P.jsonl` | Offline predictions as contract prediction records |
 | `evaluate --manifest M --predictions B.jsonl --compare P.jsonl --model DIR --out EVAL [--strict]` | Metrics, parity and the release gate |
 | `release --model DIR --report EVAL/report.json --out ../web/public/models/active` | Promotes a **candidate** only if its report passed and matches the model's sha256 (owner decision) |
 | `doctor [--gpu]` | Checks Python, uv, torch/CUDA/VRAM, Node/npm, Playwright Chromium, disk, datasets and owner approvals, and prints fixes |
 | `datasets list` / `fetch NAME --accept-license` / `import NAME` | Registry in `datasets/*.toml`. Downloads to `data/external/NAME/` (licence-gated, hash-checked) and writes `manifest.csv`, `labels.toml` and `DATASET_CARD.md` |
 | `datasets import-field --log … --images … --ground-truth … --out …` | Phone field log, photos and measured ground truth become a phone-domain test manifest plus in-app predictions |
+| `datasets pull-field (--bundle DIR \| --from-supabase) [--include-holdout] --out …` | Syncs a local field bundle or owner Supabase collector (train/val by default; `--include-holdout` for test) with split freeze and quarantine |
 | `baselines --manifest M --out DIR` | Majority, colour-histogram and foreground colour/texture HGB baselines; val-only strongest selection |
 | `evaluate … --baseline BASELINE_DIR` | Uses the frozen development-selected strongest baseline for paired fruit-bootstrap significance |
 | `run --plan configs/plans/P.toml [--redo STAGE] [--allow-unapproved]` | The whole loop, resumable, with test-look ledger and budgets. See [TRAINING_PLAN.md](../docs/TRAINING_PLAN.md) |

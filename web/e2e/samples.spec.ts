@@ -1,10 +1,11 @@
 import { expect, test, type Page, type Request } from '@playwright/test';
-import { watchCsp } from './helpers';
+import { openScanner, pickSampleFromSettings, watchCsp } from './helpers';
 
 /**
- * The sample gallery, the inference worker and the phone layout, against the production
- * build. The samples are procedural drawings: these tests prove the software path (decode,
- * crop, quality, preprocessing, worker, refusal), never anything about ripeness.
+ * The sample runner (Settings → Try a sample and ?sample= deep links), the inference
+ * worker, and mobile viewport layout against the production build. Samples are procedural
+ * drawings: these tests prove the software path (decode, auto-frame, quality,
+ * preprocessing, worker, refusal), never anything about ripeness.
  */
 
 let assertNoCsp: () => void;
@@ -22,22 +23,22 @@ function expectSameOriginGets(requests: Request[], origin: string) {
   }
 }
 
-async function pickSample(page: Page, title: string) {
-  await page.getByRole('button', { name: new RegExp(`^Try sample: ${title}\\.`) }).click();
-}
-
-test.describe('sample gallery, local mode (no model installed)', () => {
-  test('one click walks a drawn avocado through the pipeline and still refuses to answer', async ({ page, baseURL }) => {
+test.describe('sample runner, local mode (no model installed)', () => {
+  test('start screen stays uncluttered; Settings sample walks through pipeline and still refuses to answer', async ({ page, baseURL }) => {
     const requests: Request[] = [];
     page.on('request', (r) => requests.push(r));
-    await page.goto('./');
+    await openScanner(page);
+    await expect(page.getByTestId('sample-gallery')).toHaveCount(0);
+
+    await page.getByRole('button', { name: 'Settings' }).click();
     const gallery = page.getByTestId('sample-gallery');
     await expect(gallery.getByRole('button')).toHaveCount(5);
     await expect(gallery).toContainText('Computer-drawn illustrations, not photos');
+    await gallery.getByRole('button', { name: /^Try sample: Ripe\./ }).click();
 
-    await pickSample(page, 'Ripe');
     await expect(page.getByTestId('shopper-headline')).toHaveText('No ripeness model yet');
     await expect(page.getByTestId('analysis-outcome')).toHaveAttribute('data-status', 'unavailable');
+    await expect(page.getByTestId('result-preview')).toHaveAttribute('data-crop-origin', 'auto');
     const walk = page.getByTestId('sample-walkthrough');
     await expect(walk).toHaveAttribute('data-sample', 'ripe');
     await expect(walk).toContainText('Drawn, not a photo');
@@ -52,20 +53,22 @@ test.describe('sample gallery, local mode (no model installed)', () => {
   });
 
   test('the dim, off-centre sample fails the photo-quality check', async ({ page }) => {
-    await page.goto('./');
-    await pickSample(page, 'Dim & off-centre');
+    await openScanner(page);
+    await pickSampleFromSettings(page, 'Dim & off-centre');
     const quality = page.getByTestId('walkthrough-quality');
     await expect(quality).toHaveAttribute('data-tone', 'warn');
     await expect(quality).toContainText('The photo is too dark to judge colour');
   });
 });
 
-test.describe('sample gallery, simulation mode (synthetic test model in a Web Worker)', () => {
-  test('a ?sample= link runs the fixture model off the main thread, labelled simulated', async ({ page, baseURL }) => {
+test.describe('sample runner, simulation mode (synthetic test model in a Web Worker)', () => {
+  test('a ?sample= link bypasses desktop handoff and runs the fixture model off the main thread, labelled simulated', async ({ page, baseURL }) => {
     const requests: Request[] = [];
     page.on('request', (r) => requests.push(r));
     await page.goto('./?mode=simulation&sample=firm');
-    await expect(page.getByTestId('model-chip')).toHaveText(/ripecheck-synthetic-fixture/);
+    await expect(page.getByTestId('desktop-handoff')).toHaveCount(0);
+    await expect(page.getByTestId('model-chip')).toHaveText('Simulated');
+    await expect(page.getByTestId('model-chip')).toHaveAttribute('data-model', /ripecheck-synthetic-fixture/);
     await expect(page.getByTestId('model-chip')).toHaveAttribute('data-executor', 'worker');
     await expect(page.getByTestId('sample-walkthrough')).toHaveAttribute('data-sample', 'firm');
     await expect(page.getByTestId('analysis-outcome')).toHaveAttribute('data-status', 'simulated-result');
@@ -110,27 +113,36 @@ test.describe('sample gallery, simulation mode (synthetic test model in a Web Wo
   });
 });
 
-test.describe('phone width 320 px', () => {
-  test.use({ viewport: { width: 320, height: 640 } });
-
+test.describe('phone width 320 px and 390 px', () => {
   async function expectNoHorizontalOverflow(page: Page, where: string) {
     const { scroll, client } = await page.evaluate(() => ({ scroll: document.documentElement.scrollWidth, client: document.documentElement.clientWidth }));
     expect(scroll, `${where}: page wider than the viewport`).toBeLessThanOrEqual(client);
   }
 
-  test('start, result and walkthrough fit without sideways scrolling', async ({ page }) => {
+  test('320px: start, settings, result and walkthrough fit without sideways scrolling', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 640 });
     await page.goto('./');
-    await expect(page.getByTestId('sample-gallery')).toBeVisible();
-    await expectNoHorizontalOverflow(page, 'start');
-    await pickSample(page, 'Overripe');
+    await expect(page.getByRole('button', { name: 'Scan an avocado' })).toBeVisible();
+    await expectNoHorizontalOverflow(page, '320px start');
+    await pickSampleFromSettings(page, 'Overripe');
     await expect(page.getByTestId('sample-walkthrough')).toBeVisible();
-    await expectNoHorizontalOverflow(page, 'result with walkthrough');
+    await expectNoHorizontalOverflow(page, '320px result with walkthrough');
     // On a result the action bar stays in the flow: pinned, it covered the answer's neighbours.
     expect(await page.getByTestId('action-bar').evaluate((e) => getComputedStyle(e).position)).toBe('static');
     await page.evaluate(() => localStorage.setItem('ripecheck.settings.v1', JSON.stringify({ testerMode: true })));
     await page.reload();
-    await pickSample(page, 'Breaking');
+    await pickSampleFromSettings(page, 'Breaking');
     await expect(page.getByTestId('analysis-outcome')).toBeVisible();
-    await expectNoHorizontalOverflow(page, 'result in tester mode');
+    await expectNoHorizontalOverflow(page, '320px result in tester mode');
+  });
+
+  test('390px: start and result fit cleanly without sideways scrolling', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('./');
+    await expect(page.getByRole('button', { name: 'Scan an avocado' })).toBeVisible();
+    await expectNoHorizontalOverflow(page, '390px start');
+    await pickSampleFromSettings(page, 'Ripe');
+    await expect(page.getByTestId('shopper-result')).toBeVisible();
+    await expectNoHorizontalOverflow(page, '390px result');
   });
 });

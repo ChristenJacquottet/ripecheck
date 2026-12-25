@@ -4,6 +4,7 @@
  * the 2023 prototype's bug where camera/model effects re-triggered on every state change.
  */
 import { useCallback, useEffect, useReducer, useRef, useState } from 'react';
+import { autoFrame } from '../capture/autoFrame';
 import { CameraController, cameraSupport, type MediaDevicesLike } from '../capture/camera';
 import { captureVideoFrame, decodeImageFile, ImageInputError, readPixels, releaseCanvas, validateImageFile } from '../capture/image';
 import {
@@ -18,15 +19,17 @@ import {
   type CapturedImage,
   type Facing,
 } from '../capture/machine';
+import { assessQuality, type QualityResult } from '../capture/quality';
 import { clampSquareCrop, defaultCrop, type CropRect } from '../crop/geometry';
 import type { Executor, LoadResult } from '../inference/adapter';
 import { colorStats, type ColorStats } from '../inference/colorStats';
-import { assessQuality, type QualityResult } from '../capture/quality';
 import type { AnalysisOutcome } from '../inference/outcome';
 import type { SampleId } from '../samples/procedural';
 import { sampleFile } from '../samples/sampleFile';
 
 export type ModelLoader = () => Promise<LoadResult>;
+
+export type CropOrigin = 'auto' | 'centered' | 'manual';
 
 export interface RipeCheckDeps {
   mediaDevices: MediaDevicesLike | null;
@@ -47,6 +50,7 @@ export type ModelStatus =
 export function useRipeCheck(deps: RipeCheckDeps) {
   const [state, dispatch] = useReducer(captureReducer, initialState);
   const [modelStatus, setModelStatus] = useState<ModelStatus>({ state: 'loading' });
+  const [cropOrigin, setCropOrigin] = useState<CropOrigin>('centered');
   const tokenRef = useRef(0);
   const controllerRef = useRef<CameraController | null>(null);
   const modelRef = useRef<Promise<LoadResult> | null>(null);
@@ -151,28 +155,47 @@ export function useRipeCheck(deps: RipeCheckDeps) {
     if (tokenRef.current === request) dispatch({ type: 'ANALYSIS_DONE', request, outcome, color, quality });
   }, []);
 
-  const capture = useCallback((video: HTMLVideoElement | null, current: CaptureState, cropHint?: CropRect | null) => {
-    if (current.phase !== 'streaming' || !video) return;
-    try {
-      const canvas = captureVideoFrame(video);
-      controllerRef.current?.stop();
-      const size = { width: canvas.width, height: canvas.height };
-      const image: CapturedImage = { source: 'camera', canvas, ...size, name: `camera-${new Date().toISOString()}` };
-      const crop = cropHint ? clampSquareCrop(cropHint, size) : defaultCrop(size);
-      dispatch({ type: 'CAPTURED', session: current.session, image, crop });
-      if (depsRef.current.autoAnalyse?.()) void runAnalysis(image, crop);
-    } catch (err) {
-      // A frame that is not ready yet ends this session with a retryable error (Capture is
-      // disabled until the video reports a frame, so this is a rare race).
-      if (err instanceof ImageInputError) dispatch({ type: 'CAMERA_FAILED', session: current.session, detail: err.message });
-      else throw err;
-    }
-  }, [runAnalysis]);
+  const capture = useCallback(
+    (video: HTMLVideoElement | null, current: CaptureState, cropHint?: CropRect | null, autoDetected = false) => {
+      if (current.phase !== 'streaming' || !video) return;
+      try {
+        const canvas = captureVideoFrame(video);
+        controllerRef.current?.stop();
+        const size = { width: canvas.width, height: canvas.height };
+        const image: CapturedImage = { source: 'camera', canvas, ...size, name: `camera-${new Date().toISOString()}` };
+        let crop: CropRect;
+        let origin: CropOrigin;
+        if (cropHint) {
+          crop = clampSquareCrop(cropHint, size);
+          origin = autoDetected ? 'auto' : 'centered';
+        } else {
+          crop = defaultCrop(size);
+          origin = 'centered';
+          try {
+            const framed = autoFrame(readPixels(canvas), { fallback: crop });
+            crop = framed.crop;
+            origin = framed.detected ? 'auto' : 'centered';
+          } catch {
+            /* keep default crop fallback */
+          }
+        }
+        setCropOrigin(origin);
+        dispatch({ type: 'CAPTURED', session: current.session, image, crop });
+        if (depsRef.current.autoAnalyse?.()) void runAnalysis(image, crop);
+      } catch (err) {
+        // A frame that is not ready yet ends this session with a retryable error (Capture is
+        // disabled until the video reports a frame, so this is a rare race).
+        if (err instanceof ImageInputError) dispatch({ type: 'CAMERA_FAILED', session: current.session, detail: err.message });
+        else throw err;
+      }
+    },
+    [runAnalysis],
+  );
 
   /**
    * The shared path for an uploaded photo and a gallery sample: file checks → decode (EXIF
-   * orientation applied) → default crop → analysis. `file` may be produced lazily (a sample
-   * is drawn and encoded first) while the "Reading photo…" state shows.
+   * orientation applied) → auto-frame (with centred fallback) → analysis. `file` may be
+   * produced lazily (a sample is drawn and encoded first) while "Reading photo…" shows.
    */
   const ingest = useCallback(
     async (source: 'upload' | 'sample', getFile: () => Promise<File | null | undefined>, current: CaptureState, analyseNow: boolean) => {
@@ -194,7 +217,16 @@ export function useRipeCheck(deps: RipeCheckDeps) {
           return;
         }
         const image: CapturedImage = { source, canvas, ...size, name: file.name };
-        const crop = defaultCrop(size);
+        let crop = defaultCrop(size);
+        let origin: CropOrigin = 'centered';
+        try {
+          const framed = autoFrame(readPixels(canvas), { fallback: crop });
+          crop = framed.crop;
+          origin = framed.detected ? 'auto' : 'centered';
+        } catch {
+          /* keep centred fallback when pixels cannot be read */
+        }
+        setCropOrigin(origin);
         dispatch({ type: 'UPLOAD_DECODED', request, image, crop });
         if (analyseNow) void runAnalysis(image, crop);
       } catch (err) {
@@ -224,7 +256,10 @@ export function useRipeCheck(deps: RipeCheckDeps) {
     [ingest],
   );
 
-  const setCrop = useCallback((crop: CropRect) => dispatch({ type: 'CROP_CHANGED', crop }), []);
+  const setCrop = useCallback((crop: CropRect) => {
+    setCropOrigin('manual');
+    dispatch({ type: 'CROP_CHANGED', crop });
+  }, []);
 
   const analyze = useCallback(
     async (current: CaptureState) => {
@@ -237,18 +272,20 @@ export function useRipeCheck(deps: RipeCheckDeps) {
   const reset = useCallback((notice?: string) => {
     nextToken();
     controllerRef.current?.stop();
+    setCropOrigin('centered');
     dispatch({ type: 'RESET', notice });
   }, []);
 
   return {
     state,
     modelStatus,
+    cropOrigin,
     stream: () => controllerRef.current?.active ?? null,
     /** The model load result (resolves once); used by live scanning. */
     model: () => modelRef.current,
     actions: {
       startCamera: (facing: Facing) => startCamera(facing, state),
-      capture: (video: HTMLVideoElement | null, cropHint?: CropRect | null) => capture(video, state, cropHint),
+      capture: (video: HTMLVideoElement | null, cropHint?: CropRect | null, autoDetected?: boolean) => capture(video, state, cropHint, autoDetected),
       upload: (file: File | null | undefined) => upload(file, state),
       loadSample: (id: SampleId) => loadSample(id, state),
       setCrop,

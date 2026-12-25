@@ -7,6 +7,8 @@ import { App } from './App';
 import type { MediaDevicesLike } from './capture/camera';
 import type { LoadResult } from './inference/adapter';
 import { goldenPattern } from './inference/preprocess';
+import { DESKTOP_BYPASS_KEY, DESKTOP_HANDOFF_QUERY } from './ui/DesktopHandoff';
+import { FULLSCREEN_SCANNER_QUERY } from './ui/modalLayer';
 
 vi.mock('./capture/image', async (orig) => {
   const actual = await orig<typeof import('./capture/image')>();
@@ -36,30 +38,50 @@ function setup(mediaDevices: MediaDevicesLike | null = null) {
   return { user, ...utils };
 }
 
+async function openSettingsSamples(user: ReturnType<typeof userEvent.setup>) {
+  await user.click(screen.getByRole('button', { name: 'Settings' }));
+  return screen.getByTestId('sample-gallery');
+}
+
 beforeEach(() => {
   localStorage.clear();
+  sessionStorage.clear();
+  window.history.replaceState({}, '', '/');
+  HTMLDialogElement.prototype.showModal ??= function (this: HTMLDialogElement) {
+    this.setAttribute('open', '');
+  };
+  HTMLDialogElement.prototype.close ??= function (this: HTMLDialogElement) {
+    this.removeAttribute('open');
+  };
   vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue({ drawImage: vi.fn() } as never);
   vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue(undefined);
 });
 afterEach(cleanup);
 
 describe('App journey (local mode, no model)', () => {
-  it('upload → automatic analysis → explicit unavailable → try again', async () => {
+  it('upload → seamless auto-frame & analysis → explicit unavailable → adjust crop → new scan', async () => {
     const { user } = setup();
     await user.upload(screen.getByTestId('file-input'), jpeg());
-    expect(await screen.findByTestId('crop-frame')).toBeInTheDocument();
+    expect(await screen.findByTestId('result-preview')).toBeInTheDocument();
+    // No mandatory manual crop screen by default; CropEditor sits cleanly behind "Adjust crop".
+    expect(screen.queryByTestId('crop-frame')).toBeNull();
     const outcome = await screen.findByTestId('analysis-outcome');
     expect(outcome).toHaveAttribute('data-status', 'unavailable');
     expect(outcome).toHaveTextContent('Model unavailable');
     expect(document.body.textContent).not.toMatch(/\b(ripe|unripe|not ripe|accuracy)\b/i);
     expect(screen.getByTestId('color-experiment')).toHaveTextContent('Color experiment — not a ripeness result');
+
+    await user.click(screen.getByRole('button', { name: 'Adjust crop' }));
+    expect(await screen.findByTestId('crop-frame')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Analyse again' }));
     expect(await screen.findByTestId('analysis-outcome')).toHaveAttribute('data-status', 'unavailable');
+    expect(screen.queryByTestId('crop-frame')).toBeNull();
+
     await user.click(screen.getByRole('button', { name: 'New scan' }));
-    expect(screen.getByRole('button', { name: 'Start scanning' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Scan an avocado' })).toBeInTheDocument();
   });
 
-  it('with auto-analyse off, analysis waits for the Analyse button', async () => {
+  it('with auto-analyse off, analysis waits for the Analyse button in CropEditor', async () => {
     localStorage.setItem('ripecheck.settings.v1', JSON.stringify({ autoAnalyse: false }));
     const { user } = setup();
     await user.upload(screen.getByTestId('file-input'), jpeg());
@@ -92,7 +114,7 @@ describe('App journey (local mode, no model)', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('empty (0 bytes)');
     await user.click(screen.getByRole('button', { name: 'Start over' }));
     await user.upload(screen.getByTestId('file-input'), jpeg());
-    expect(await screen.findByTestId('crop-frame')).toBeInTheDocument();
+    expect(await screen.findByTestId('result-preview')).toBeInTheDocument();
   });
 
   it('rejects a non-image file even if the picker filter is bypassed', async () => {
@@ -102,11 +124,13 @@ describe('App journey (local mode, no model)', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('not a supported image');
   });
 
-  it('keyboard moves and resizes the crop in source pixels', async () => {
+  it('keyboard moves and resizes the crop in source pixels via Adjust crop', async () => {
     const { user } = setup();
     await user.upload(screen.getByTestId('file-input'), jpeg());
+    await screen.findByTestId('result-preview');
+    await user.click(screen.getByRole('button', { name: 'Adjust crop' }));
     const frame = await screen.findByTestId('crop-frame');
-    // 64×48 image → default crop 38 px square at (13, 5); keyboard step = 1 px
+    // 64×48 image → centred fallback crop 38 px square at (13, 5); keyboard step = 1 px
     expect(frame).toHaveAccessibleName('Crop area: 38 pixel square at 13, 5');
     frame.focus();
     await user.keyboard('{ArrowRight}{ArrowRight}{ArrowDown}');
@@ -116,14 +140,69 @@ describe('App journey (local mode, no model)', () => {
   });
 });
 
-describe('App sample gallery', () => {
+describe('App desktop phone-handoff gate', () => {
+  const stubDesktop = () => {
+    vi.stubGlobal('matchMedia', (query: string) => ({
+      matches: query === DESKTOP_HANDOFF_QUERY,
+      media: query,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+    }));
+  };
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('shows the phone handoff QR screen on desktop fine-pointer viewports and bypasses in 1 click', async () => {
+    stubDesktop();
+    const user = userEvent.setup();
+    render(<App mode="local" mediaDevices={null} loadModel={noModel} support={() => 'ok'} />);
+    expect(screen.getByTestId('desktop-handoff')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'RipeCheck is built for your phone camera.' })).toBeInTheDocument();
+    expect(screen.getByTestId('handoff-qr')).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Continue on desktop anyway' }));
+    expect(screen.queryByTestId('desktop-handoff')).toBeNull();
+    expect(screen.getByRole('button', { name: 'Scan an avocado' })).toBeInTheDocument();
+    expect(sessionStorage.getItem(DESKTOP_BYPASS_KEY)).toBe('1');
+  });
+
+  it('bypasses immediately for ?desktop=1, ?mode=simulation, and ?sample= deep links', () => {
+    stubDesktop();
+    window.history.replaceState({}, '', '/?desktop=1');
+    const first = render(<App mode="local" mediaDevices={null} loadModel={noModel} support={() => 'ok'} />);
+    expect(screen.queryByTestId('desktop-handoff')).toBeNull();
+    expect(screen.getByRole('button', { name: 'Scan an avocado' })).toBeInTheDocument();
+    first.unmount();
+
+    window.history.replaceState({}, '', '/?mode=simulation');
+    const second = render(<App mode="simulation" mediaDevices={null} loadModel={noModel} support={() => 'ok'} />);
+    expect(screen.queryByTestId('desktop-handoff')).toBeNull();
+    second.unmount();
+
+    window.history.replaceState({}, '', '/?sample=ripe');
+    render(
+      <App
+        mode="local"
+        mediaDevices={null}
+        loadModel={noModel}
+        support={() => 'ok'}
+        initialSample="ripe"
+        sampleFile={async (id) => new File([new Uint8Array([0x89, 0x50, 0x4e, 0x47, 1, 2])], `ripecheck-sample-${id}.png`, { type: 'image/png' })}
+      />,
+    );
+    expect(screen.queryByTestId('desktop-handoff')).toBeNull();
+  });
+});
+
+describe('App sample runner (Settings → Try a sample and ?sample= deep links)', () => {
   const fakeSample = () => vi.fn(async (id: string) => new File([new Uint8Array([0x89, 0x50, 0x4e, 0x47, 1, 2])], `ripecheck-sample-${id}.png`, { type: 'image/png' }));
 
-  it('one click runs a drawn sample through the upload path and explains each step, without guessing', async () => {
+  it('keeps the start screen uncluttered and runs drawn samples cleanly from Settings', async () => {
     const sampleFile = fakeSample();
     const user = userEvent.setup();
     render(<App mode="local" mediaDevices={null} loadModel={noModel} support={() => 'ok'} sampleFile={sampleFile} />);
-    const gallery = screen.getByTestId('sample-gallery');
+    expect(screen.queryByTestId('sample-gallery')).toBeNull();
+
+    const gallery = await openSettingsSamples(user);
     expect(within(gallery).getAllByRole('button')).toHaveLength(5);
     expect(gallery).toHaveTextContent('Computer-drawn illustrations, not photos');
     await user.click(screen.getByRole('button', { name: /^Try sample: Ripe\./ }));
@@ -136,13 +215,13 @@ describe('App sample gallery', () => {
     expect(within(walk).getByTestId('sample-drawn-as')).toHaveTextContent('Drawn as: Ripe, stage 3 of 4 (ready to eat). That is the label the illustration was made with');
     expect(within(walk).getByTestId('sample-simulation-link')).toHaveAttribute('href', './?mode=simulation&sample=ripe');
     expect(screen.getByTestId('analysis-outcome')).toHaveAttribute('data-status', 'unavailable');
-    expect(screen.getByText(/drawn sample, decoded like an upload/)).toBeInTheDocument();
   });
 
   it('analyses a sample straight away even when auto-analyse is off', async () => {
     localStorage.setItem('ripecheck.settings.v1', JSON.stringify({ autoAnalyse: false }));
     const user = userEvent.setup();
     render(<App mode="local" mediaDevices={null} loadModel={noModel} support={() => 'ok'} sampleFile={fakeSample()} />);
+    await openSettingsSamples(user);
     await user.click(screen.getByRole('button', { name: /^Try sample: Firm\./ }));
     expect(await screen.findByTestId('analysis-outcome')).toHaveAttribute('data-status', 'unavailable');
   });
@@ -171,6 +250,7 @@ describe('App sample gallery', () => {
     localStorage.setItem('ripecheck.settings.v1', JSON.stringify({ fieldMode: true }));
     const user = userEvent.setup();
     render(<App mode="local" mediaDevices={null} loadModel={noModel} support={() => 'ok'} sampleFile={fakeSample()} />);
+    await openSettingsSamples(user);
     await user.click(screen.getByRole('button', { name: /^Try sample: Breaking\./ }));
     await screen.findByTestId('sample-walkthrough');
     expect(screen.queryByTestId('field-log-bar')).toBeNull();
@@ -189,7 +269,7 @@ describe('App camera handling', () => {
   it('permission denied → camera unavailable, offers upload', async () => {
     const gum = vi.fn(() => Promise.reject(new DOMException('denied', 'NotAllowedError')));
     const { user } = setup({ getUserMedia: gum });
-    await user.click(screen.getByRole('button', { name: 'Start scanning' }));
+    await user.click(screen.getByRole('button', { name: 'Scan an avocado' }));
     const panel = await screen.findByTestId('camera-unavailable');
     expect(panel).toHaveAttribute('data-reason', 'permission-denied');
     expect(screen.getByRole('button', { name: 'Upload a photo instead' })).toBeInTheDocument();
@@ -199,7 +279,7 @@ describe('App camera handling', () => {
     const gum = vi.fn();
     const user = userEvent.setup();
     render(<App mode="local" mediaDevices={{ getUserMedia: gum }} loadModel={noModel} support={() => 'unsupported'} />);
-    await user.click(screen.getByRole('button', { name: 'Start scanning' }));
+    await user.click(screen.getByRole('button', { name: 'Scan an avocado' }));
     expect(await screen.findByTestId('camera-unavailable')).toHaveAttribute('data-reason', 'unsupported');
     expect(gum).not.toHaveBeenCalled();
   });
@@ -213,18 +293,18 @@ describe('App camera handling', () => {
     });
     const { user, unmount } = setup({ getUserMedia: gum });
 
-    await user.click(screen.getByRole('button', { name: 'Start scanning' }));
+    await user.click(screen.getByRole('button', { name: 'Scan an avocado' }));
     await screen.findByRole('button', { name: 'Capture photo' });
     await user.click(screen.getByRole('button', { name: 'Cancel' }));
     expect(streams[0]!.track.stop).toHaveBeenCalled();
 
-    await user.click(screen.getByRole('button', { name: 'Start scanning' }));
+    await user.click(screen.getByRole('button', { name: 'Scan an avocado' }));
     await screen.findByRole('button', { name: 'Capture photo' });
     await user.upload(screen.getByTestId('file-input'), jpeg());
     expect(streams[1]!.track.stop).toHaveBeenCalled();
 
     await user.click(await screen.findByRole('button', { name: 'New scan' }));
-    await user.click(screen.getByRole('button', { name: 'Start scanning' }));
+    await user.click(screen.getByRole('button', { name: 'Scan an avocado' }));
     await screen.findByRole('button', { name: 'Capture photo' });
     unmount();
     expect(streams[2]!.track.stop).toHaveBeenCalled();
@@ -235,7 +315,7 @@ describe('App camera handling', () => {
     let resolve!: (s: MediaStream) => void;
     const gum = vi.fn(() => new Promise<MediaStream>((r) => (resolve = r)));
     const { user } = setup({ getUserMedia: gum });
-    await user.dblClick(screen.getByRole('button', { name: 'Start scanning' }));
+    await user.dblClick(screen.getByRole('button', { name: 'Scan an avocado' }));
     expect(gum).toHaveBeenCalledTimes(1);
     const s = fakeStream();
     await act(async () => resolve(s.stream));
@@ -246,19 +326,24 @@ describe('App camera handling', () => {
     let resolve!: (s: MediaStream) => void;
     const gum = vi.fn(() => new Promise<MediaStream>((r) => (resolve = r)));
     const { user } = setup({ getUserMedia: gum });
-    await user.click(screen.getByRole('button', { name: 'Start scanning' }));
+    await user.click(screen.getByRole('button', { name: 'Scan an avocado' }));
     await user.click(screen.getByRole('button', { name: 'Cancel' }));
     const late = fakeStream();
     await act(async () => resolve(late.stream));
     await waitFor(() => expect(late.track.stop).toHaveBeenCalled());
-    expect(screen.getByRole('button', { name: 'Start scanning' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Scan an avocado' })).toBeInTheDocument();
   });
 });
 
 describe('App phone scanner layer', () => {
-  // Phone width: the media query that makes the scanner full screen matches.
+  // Phone width: only the fullscreen scanner query matches (never desktop).
   beforeEach(() => {
-    vi.stubGlobal('matchMedia', (query: string) => ({ matches: true, media: query, addEventListener: vi.fn(), removeEventListener: vi.fn() }));
+    vi.stubGlobal('matchMedia', (query: string) => ({
+      matches: query === FULLSCREEN_SCANNER_QUERY,
+      media: query,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+    }));
   });
   afterEach(() => vi.unstubAllGlobals());
 
@@ -266,18 +351,17 @@ describe('App phone scanner layer', () => {
 
   it('is a modal dialog: focus moves in, the page behind is inert and does not scroll', async () => {
     const { user } = setup({ getUserMedia: liveCamera() });
-    await user.click(screen.getByRole('button', { name: 'Start scanning' }));
+    await user.click(screen.getByRole('button', { name: 'Scan an avocado' }));
     const scanner = await screen.findByRole('dialog', { name: 'Camera' });
     expect(scanner).toHaveAttribute('aria-modal', 'true');
     expect(document.activeElement).toBe(scanner);
     expect(document.documentElement).toHaveClass('scanner-open');
     expect(document.querySelector('header')).toHaveAttribute('inert');
     expect(document.querySelector('footer')).toHaveAttribute('inert');
-    expect(screen.getByRole('complementary', { hidden: true })).toHaveAttribute('inert'); // "How RipeCheck decides"
     expect(screen.getByTestId('settings-sheet')).not.toHaveAttribute('inert');
   });
 
-  it('Escape cancels, stops the camera and returns focus to Start scanning', async () => {
+  it('Escape cancels, stops the camera and returns focus to Scan an avocado', async () => {
     const streams: ReturnType<typeof fakeStream>[] = [];
     const gum = vi.fn(async () => {
       const s = fakeStream();
@@ -285,22 +369,19 @@ describe('App phone scanner layer', () => {
       return s.stream;
     });
     const { user } = setup({ getUserMedia: gum });
-    await user.click(screen.getByRole('button', { name: 'Start scanning' }));
+    await user.click(screen.getByRole('button', { name: 'Scan an avocado' }));
     await screen.findByRole('dialog', { name: 'Camera' });
     await user.keyboard('{Escape}');
     expect(screen.queryByRole('dialog', { name: 'Camera' })).toBeNull();
     expect(streams[0]!.track.stop).toHaveBeenCalled();
-    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Start scanning' }));
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Scan an avocado' }));
     expect(document.documentElement).not.toHaveClass('scanner-open');
     expect(document.querySelector('header')).not.toHaveAttribute('inert');
   });
 
   it('Escape closes an open settings sheet first, not the scanner', async () => {
-    HTMLDialogElement.prototype.showModal ??= function (this: HTMLDialogElement) {
-      this.setAttribute('open', '');
-    };
     const { user } = setup({ getUserMedia: liveCamera() });
-    await user.click(screen.getByRole('button', { name: 'Start scanning' }));
+    await user.click(screen.getByRole('button', { name: 'Scan an avocado' }));
     const scanner = await screen.findByRole('dialog', { name: 'Camera' });
     await user.click(within(scanner).getByRole('button', { name: 'Settings' }));
     expect(screen.getByTestId('settings-sheet')).toHaveAttribute('open');
@@ -310,7 +391,7 @@ describe('App phone scanner layer', () => {
 
   it('upload from the scanner still works, and focus lands on the answer', async () => {
     const { user } = setup({ getUserMedia: liveCamera() });
-    await user.click(screen.getByRole('button', { name: 'Start scanning' }));
+    await user.click(screen.getByRole('button', { name: 'Scan an avocado' }));
     await screen.findByRole('dialog', { name: 'Camera' });
     await user.upload(screen.getByTestId('file-input'), jpeg());
     await screen.findByTestId('analysis-outcome');
@@ -331,14 +412,14 @@ describe('App journey clarity (UX)', () => {
     expect(screen.queryByTestId('model-notice')).toBeNull();
   });
 
-  it('a result offers New scan as the next step and Analyse again as the secondary action', async () => {
+  it('a result offers New scan as primary and Adjust crop as secondary action', async () => {
     const { user } = setup();
     await user.upload(screen.getByTestId('file-input'), jpeg());
     await screen.findByTestId('analysis-outcome');
     expect(screen.getByTestId('hand-check-tip')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Analyse again' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Adjust crop' })).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'New scan' }));
-    expect(screen.getByRole('button', { name: 'Start scanning' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Scan an avocado' })).toBeInTheDocument();
   });
 
   it('an unreadable upload names the problem and offers another photo', async () => {

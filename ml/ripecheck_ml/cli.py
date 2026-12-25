@@ -107,6 +107,24 @@ def _cmd_datasets(a):
         rep = ds.import_field(a.log, a.images, a.ground_truth, a.out, tz=a.tz, license=a.license, split=a.split)
         print(ds.summarise(rep))
         return 0
+    if a.action == "pull-field":
+        from .field_sync import pull_field
+
+        rep = pull_field(
+            out=a.out,
+            bundle=a.bundle,
+            from_supabase=a.from_supabase,
+            ground_truth=a.ground_truth,
+            bucket=a.bucket,
+            tz=a.tz,
+            license=a.license,
+            freeze_file=a.freeze_file,
+            include_holdout=bool(a.include_holdout or a.freeze_holdout),
+            freeze_holdout=bool(a.freeze_holdout),
+            default_split_role=a.default_split_role,
+        )
+        print(ds.summarise(rep))
+        return 0
     return 2
 
 
@@ -159,6 +177,25 @@ def _cmd_export(a):
     print(f"exported {out}")
 
 
+def _cmd_export_coreml(a):
+    from .export_coreml import export_coreml
+
+    out = export_coreml(
+        a.run,
+        a.out,
+        kind=a.kind,
+        model_id=a.model_id,
+        version=a.version,
+        min_confidence=a.min_confidence,
+        precision=a.precision,
+        deployment_target=a.deployment_target,
+        parity_samples=a.parity_samples,
+        onnx_dir=a.onnx_dir,
+        manifest_path=a.manifest,
+    )
+    print(f"exported Core ML {out}")
+
+
 def _cmd_predict(a):
     from .predict import predict
 
@@ -190,6 +227,165 @@ def _cmd_release(a):
     from .export import release
 
     print(f"released to {release(a.model, a.report, a.out, version=a.version)}")
+
+
+def _cmd_detector(a):
+    if a.detector_action == "golden":
+        from .detector import DETECTOR_GOLDEN_PATH, write_detector_golden
+
+        print(f"wrote {write_detector_golden(Path(a.out) if a.out else DETECTOR_GOLDEN_PATH)}")
+        return 0
+    if a.detector_action == "synth-data":
+        from .detector_data import generate_synthetic_detector_dataset
+
+        path = generate_synthetic_detector_dataset(
+            a.out,
+            positives=a.positives,
+            negatives=a.negatives,
+            width=a.width,
+            height=a.height,
+            seed=a.seed,
+        )
+        print(f"wrote {path} (SYNTHETIC — not real avocados, not detection evidence)")
+        return 0
+    if a.detector_action == "import-openimages":
+        from .detector_data import import_openimages
+
+        path = import_openimages(
+            annotations_csv=a.annotations,
+            images_dir=a.images,
+            out_manifest=a.out,
+            positive_mid=a.positive_mid,
+            class_descriptions_csv=a.class_descriptions,
+            image_labels_csv=a.image_labels,
+            split=a.split,
+            max_negatives=a.max_negatives,
+            allow_non_avocado_mid=a.allow_non_avocado_mid,
+        )
+        print(f"wrote {path}")
+        return 0
+    if a.detector_action == "import-negatives":
+        from .detector_data import import_negative_dir
+
+        path = import_negative_dir(
+            images_dir=a.images,
+            out_manifest=a.out,
+            category=a.category,
+            domain=a.domain,
+            split=a.split,
+        )
+        print(f"wrote {path}")
+        return 0
+    if a.detector_action == "import-yolo":
+        from .detector_data import import_yolo
+
+        path = import_yolo(
+            images_dir=a.images,
+            labels_dir=a.labels,
+            out_manifest=a.out,
+            avocado_class_id=a.avocado_class_id,
+            domain=a.domain,
+            split=a.split,
+            include_empty_as_negative=not a.no_empty_negatives,
+            metadata_csv=a.metadata_csv,
+        )
+        print(f"wrote {path}")
+        return 0
+    if a.detector_action == "merge":
+        from .detector_data import (
+            assign_detector_splits,
+            load_detector_manifest,
+            merge_detector_manifests,
+            write_detector_manifest,
+        )
+
+        path = merge_detector_manifests(a.manifest, a.out)
+        if a.assign_splits:
+            m = load_detector_manifest(path)
+            split_samples = assign_detector_splits(
+                m.samples, ratios=tuple(a.ratios), seed=a.seed, overwrite=a.overwrite
+            )
+            write_detector_manifest(split_samples, path)
+        print(f"wrote {path}")
+        return 0
+    if a.detector_action == "train":
+        from .detector_train import DetectorTrainConfig, train_detector
+
+        cfg = DetectorTrainConfig(
+            manifest=a.manifest,
+            out_dir=a.out,
+            backbone=a.backbone,
+            input_size=a.input_size,
+            epochs=a.epochs,
+            batch_size=a.batch_size,
+            lr=a.lr,
+            pretrained=a.pretrained,
+            device=a.device,
+            seed=a.seed,
+            patience=a.patience,
+            workers=a.workers,
+            max_samples=a.max_samples,
+            augment=not a.no_augment,
+        )
+        print(f"detector run dir: {train_detector(cfg)}")
+        return 0
+    if a.detector_action == "export":
+        from .detector_train import export_detector_onnx
+
+        out = export_detector_onnx(
+            a.run,
+            a.out,
+            kind=a.kind,
+            model_id=a.model_id,
+            model_version=a.version,
+            confidence_threshold=a.confidence_threshold,
+            nms_iou_threshold=a.nms_iou_threshold,
+            crop_padding_fraction=a.crop_padding_fraction,
+            parity_samples=a.parity_samples,
+            manifest_path=a.manifest,
+        )
+        print(f"exported detector ONNX {out}")
+        return 0
+    if a.detector_action == "export-coreml":
+        from .detector_train import export_detector_coreml
+
+        out = export_detector_coreml(
+            a.run,
+            a.out,
+            kind=a.kind,
+            model_id=a.model_id,
+            model_version=a.version,
+            precision=a.precision,
+            deployment_target=a.deployment_target,
+            parity_samples=a.parity_samples,
+            onnx_dir=a.onnx_dir,
+            manifest_path=a.manifest,
+        )
+        print(f"exported detector Core ML {out}")
+        return 0
+    if a.detector_action == "evaluate":
+        from .detector_gate import evaluate_detector
+
+        rep = evaluate_detector(
+            a.model,
+            a.manifest,
+            a.out,
+            split=a.split,
+            gate_path=a.gate,
+            parity_path=a.parity,
+        )
+        if rep["banner"]:
+            print(rep["banner"])
+        print(rep["summary"])
+        print(f"wrote {Path(a.out) / 'detector_report.md'}")
+        return 0 if rep["gate"]["pass"] or not a.strict else 2
+    if a.detector_action == "release":
+        from .detector_gate import release_detector
+
+        out = release_detector(a.model, a.report, a.out, model_version=a.version)
+        print(f"released detector to {out}")
+        return 0
+    return 2
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -268,6 +464,23 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--min-confidence", type=float, default=0.6)
     s.set_defaults(fn=_cmd_export)
 
+    s = sub.add_parser(
+        "export-coreml",
+        help="export a run to RipeCheck.mlpackage + coreml.json alongside strict v1 model.json",
+    )
+    s.add_argument("--run", required=True)
+    s.add_argument("--out", required=True)
+    s.add_argument("--kind", required=True, choices=["smoke", "candidate"])
+    s.add_argument("--model-id", default="ripecheck-stage")
+    s.add_argument("--version", default="0.1.0")
+    s.add_argument("--min-confidence", type=float, default=0.6)
+    s.add_argument("--precision", default="float32", choices=["float32"])
+    s.add_argument("--deployment-target", default="iOS16")
+    s.add_argument("--parity-samples", type=int, default=16)
+    s.add_argument("--onnx-dir", help="existing exported ONNX model dir to bind and cross-check parity")
+    s.add_argument("--manifest", help="optional manifest override if the dataset moved")
+    s.set_defaults(fn=_cmd_export_coreml)
+
     s = sub.add_parser("predict", help="offline predictions (onnxruntime) → JSONL records")
     s.add_argument("--model", required=True, help="model dir with model.json + model.onnx")
     s.add_argument("--manifest", required=True)
@@ -308,9 +521,43 @@ def build_parser() -> argparse.ArgumentParser:
     d.add_argument("--images", required=True, help="folder with the saved photos")
     d.add_argument("--ground-truth", required=True, help="CSV: fruit_id, ready_date|days_to_ready, ...")
     d.add_argument("--out", required=True, help="e.g. data/field/phone-v1")
-    d.add_argument("--tz", default="+00:00", help="your UTC offset for capture dates, e.g. -05:00")
+    d.add_argument("--tz", default="+00:00", help="your UTC offset for capture dates, e.g. --tz=-05:00")
     d.add_argument("--license", default="owner — not for redistribution")
     d.add_argument("--split", default="test")
+    d.set_defaults(fn=_cmd_datasets)
+    d = dsub.add_parser(
+        "pull-field",
+        help="sync local field bundle or owner Supabase collector → split-frozen manifest (train/val by default)",
+    )
+    src_group = d.add_mutually_exclusive_group(required=True)
+    src_group.add_argument("--bundle", help="local exported field bundle directory (JSONL + photos)")
+    src_group.add_argument(
+        "--from-supabase",
+        action="store_true",
+        help="pull via HTTPS SUPABASE_URL + SUPABASE_PUBLISHABLE_KEY/SUPABASE_ANON_KEY + SUPABASE_OWNER_JWT",
+    )
+    d.add_argument("--ground-truth", help="optional ground-truth CSV for local bundles without embedded labels")
+    d.add_argument("--bucket", default="field-captures", help="private Supabase Storage bucket name")
+    d.add_argument("--out", default="data/field/field-collector", help="output dataset dir under ml/data/field/")
+    d.add_argument("--tz", default="+00:00", help="fallback UTC offset when utc_offset_min is absent, e.g. --tz=-05:00")
+    d.add_argument("--license", default="owner — not for redistribution")
+    d.add_argument("--freeze-file", help="path to split_freeze.json ledger (default: <out>/split_freeze.json)")
+    d.add_argument(
+        "--include-holdout",
+        action="store_true",
+        help="explicitly opt in to export already-frozen phone_test_holdout fruits (frozen_at set) as split='test'",
+    )
+    d.add_argument(
+        "--freeze-holdout",
+        action="store_true",
+        help="snapshot and record an immutable pin for phone_test_holdout fruits in split_freeze.json (exports test)",
+    )
+    d.add_argument(
+        "--default-split-role",
+        default="unassigned",
+        choices=["unassigned", "train", "val", "phone_test_holdout"],
+        help="default split_role when local bundle records omit split_role",
+    )
     d.set_defaults(fn=_cmd_datasets)
 
     s = sub.add_parser("doctor", help="check this machine (python, torch/CUDA, node, chromium, data, approvals)")
@@ -340,17 +587,143 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--out", required=True, help="e.g. web/public/models/active")
     s.add_argument("--version")
     s.set_defaults(fn=_cmd_release)
+
+    s = sub.add_parser(
+        "detector", help="Stage-1 single-class avocado detector pipeline (golden/data/train/export/gate)"
+    )
+    detsub = s.add_subparsers(dest="detector_action", required=True)
+
+    d = detsub.add_parser("golden", help="write contracts/golden/detector-geometry-v1.json")
+    d.add_argument("--out")
+    d.set_defaults(fn=_cmd_detector)
+
+    d = detsub.add_parser("synth-data", help="generate a SYNTHETIC detector dataset for pipeline smoke tests")
+    d.add_argument("--out", required=True)
+    d.add_argument("--positives", type=int, default=24)
+    d.add_argument("--negatives", type=int, default=12)
+    d.add_argument("--width", type=int, default=240)
+    d.add_argument("--height", type=int, default=180)
+    d.add_argument("--seed", type=int, default=7)
+    d.set_defaults(fn=_cmd_detector)
+
+    d = detsub.add_parser(
+        "import-openimages",
+        help="import Open Images v7 avocado boxes (/m/01645p) + hard-negative backgrounds",
+    )
+    d.add_argument("--annotations", required=True, help="Open Images v7 bbox CSV")
+    d.add_argument("--images", required=True, help="directory containing Open Images image files")
+    d.add_argument("--out", required=True, help="output detector_manifest.jsonl path")
+    d.add_argument("--positive-mid", default="/m/01645p", help="Open Images MID for Avocado (default: /m/01645p)")
+    d.add_argument("--class-descriptions", help="optional oidv7-class-descriptions*.csv for MID verification")
+    d.add_argument("--image-labels", help="optional oidv7 image-level labels CSV for /m/02xwb fallback boxes")
+    d.add_argument("--split", default="", choices=["", "train", "val", "test"])
+    d.add_argument("--max-negatives", type=int)
+    d.add_argument("--allow-non-avocado-mid", action="store_true")
+    d.set_defaults(fn=_cmd_detector)
+
+    d = detsub.add_parser("import-negatives", help="import a folder of non-avocado hard-negative photos")
+    d.add_argument("--images", required=True)
+    d.add_argument("--out", required=True)
+    d.add_argument("--category", default="background")
+    d.add_argument("--domain", default="phone")
+    d.add_argument("--split", default="", choices=["", "train", "val", "test"])
+    d.set_defaults(fn=_cmd_detector)
+
+    d = detsub.add_parser("import-yolo", help="import YOLO-format annotations (e.g. phone Field Collector photos)")
+    d.add_argument("--images", required=True)
+    d.add_argument("--labels", required=True)
+    d.add_argument("--out", required=True)
+    d.add_argument("--avocado-class-id", type=int, default=0)
+    d.add_argument("--domain", default="phone")
+    d.add_argument("--split", default="", choices=["", "train", "val", "test"])
+    d.add_argument("--metadata-csv", help="optional CSV mapping image_file/sample_id -> fruit_id/group_id/split")
+    d.add_argument("--no-empty-negatives", action="store_true")
+    d.set_defaults(fn=_cmd_detector)
+
+    d = detsub.add_parser("merge", help="merge detector manifests and optionally assign group-level splits")
+    d.add_argument("--manifest", required=True, action="append", help="input detector_manifest.jsonl (repeatable)")
+    d.add_argument("--out", required=True)
+    d.add_argument("--assign-splits", action="store_true")
+    d.add_argument("--ratios", type=float, nargs=3, default=[0.7, 0.15, 0.15])
+    d.add_argument("--seed", default="ripecheck-detector-v1")
+    d.add_argument("--overwrite", action="store_true")
+    d.set_defaults(fn=_cmd_detector)
+
+    d = detsub.add_parser("train", help="train TinyAvocadoDetector on a split detector manifest")
+    d.add_argument("--manifest", required=True)
+    d.add_argument("--out", required=True)
+    d.add_argument("--backbone", default="mobilenet_v3_small", choices=["mobilenet_v3_small", "tiny_conv"])
+    d.add_argument("--input-size", type=int, default=320)
+    d.add_argument("--epochs", type=int, default=30)
+    d.add_argument("--batch-size", type=int, default=16)
+    d.add_argument("--lr", type=float, default=1e-3)
+    d.add_argument("--pretrained", action="store_true")
+    d.add_argument("--device", default="auto", choices=["auto", "cpu", "cuda", "mps"])
+    d.add_argument("--seed", type=int, default=1234)
+    d.add_argument("--patience", type=int, default=8)
+    d.add_argument("--workers", type=int, default=0)
+    d.add_argument("--max-samples", type=int)
+    d.add_argument("--no-augment", action="store_true")
+    d.set_defaults(fn=_cmd_detector)
+
+    d = detsub.add_parser("export", help="export detector run to detector.onnx (opset 17) + detector.json")
+    d.add_argument("--run", required=True)
+    d.add_argument("--out", required=True)
+    d.add_argument("--kind", required=True, choices=["fixture", "candidate"])
+    d.add_argument("--model-id", default="ripecheck-avocado-detector")
+    d.add_argument("--version", default="0.1.0")
+    d.add_argument("--confidence-threshold", type=float, default=0.45)
+    d.add_argument("--nms-iou-threshold", type=float, default=0.45)
+    d.add_argument("--crop-padding-fraction", type=float, default=0.12)
+    d.add_argument("--parity-samples", type=int, default=8)
+    d.add_argument("--manifest")
+    d.set_defaults(fn=_cmd_detector)
+
+    d = detsub.add_parser(
+        "export-coreml",
+        help="export detector run to RipeCheckDetector.mlpackage (FLOAT32) bound in detector.json",
+    )
+    d.add_argument("--run", required=True)
+    d.add_argument("--out", required=True)
+    d.add_argument("--kind", required=True, choices=["fixture", "candidate"])
+    d.add_argument("--model-id", default="ripecheck-avocado-detector")
+    d.add_argument("--version", default="0.1.0")
+    d.add_argument("--precision", default="float32", choices=["float32"])
+    d.add_argument("--deployment-target", default="iOS16")
+    d.add_argument("--parity-samples", type=int, default=8)
+    d.add_argument("--onnx-dir")
+    d.add_argument("--manifest")
+    d.set_defaults(fn=_cmd_detector)
+
+    d = detsub.add_parser("evaluate", help="evaluate detector ONNX model against the release gate")
+    d.add_argument("--model", required=True, help="dir containing detector.json + detector.onnx")
+    d.add_argument("--manifest", required=True)
+    d.add_argument("--out", required=True)
+    d.add_argument("--split", default="test")
+    d.add_argument("--gate", help="optional alternative detector_release_gate.toml")
+    d.add_argument("--parity", help="optional export_parity.json path")
+    d.add_argument("--strict", action="store_true", help="exit 2 when the gate fails")
+    d.set_defaults(fn=_cmd_detector)
+
+    d = detsub.add_parser("release", help="promote a candidate detector whose real-data gate report passed")
+    d.add_argument("--model", required=True)
+    d.add_argument("--report", required=True, help="detector_report.json from detector evaluate")
+    d.add_argument("--out", required=True)
+    d.add_argument("--version")
+    d.set_defaults(fn=_cmd_detector)
     return p
 
 
 def main(argv: list[str] | None = None) -> int:
     from .contract import ContractError
     from .datasets import DatasetError
+    from .detector import DetectorError
+    from .export_coreml import CoreMLExportError
     from .manifest import ManifestError
 
     args = build_parser().parse_args(argv)
     try:
         return int(args.fn(args) or 0)
-    except (ContractError, ManifestError, DatasetError) as e:
+    except (ContractError, ManifestError, DatasetError, CoreMLExportError, DetectorError) as e:
         print(f"error: {e}", file=sys.stderr)
         return 1

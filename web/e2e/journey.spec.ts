@@ -1,22 +1,59 @@
 import { expect, test, type Request } from '@playwright/test';
+import { analyse, meanColor, openScanner, setCrop, uploadFile, watchCsp } from './helpers';
 
 let assertNoCsp: () => void;
 test.beforeEach(({ page }) => {
   assertNoCsp = watchCsp(page);
 });
 test.afterEach(() => assertNoCsp());
-import { analyse, meanColor, setCrop, uploadFile, watchCsp } from './helpers';
+
+test.describe('desktop phone-handoff gate', () => {
+  test('desktop fine-pointer shows QR handoff by default with 1-click escape; mobile bypasses directly', async ({ page }, testInfo) => {
+    await page.goto('./');
+    if (testInfo.project.name === 'desktop') {
+      await expect(page.getByTestId('desktop-handoff')).toBeVisible();
+      await expect(page.getByRole('heading', { name: 'RipeCheck is built for your phone camera.' })).toBeVisible();
+      await expect(page.getByTestId('handoff-qr')).toBeVisible();
+      await expect(page.getByTestId('handoff-qr').locator('path')).toHaveAttribute('d', /^M/);
+      const noOverflow = await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth);
+      expect(noOverflow).toBe(true);
+
+      await page.getByTestId('desktop-continue').click();
+      await expect(page.getByTestId('desktop-handoff')).toHaveCount(0);
+      await expect(page.getByRole('button', { name: 'Scan an avocado' })).toBeVisible();
+
+      // Reload keeps session bypass active in the same tab.
+      await page.reload();
+      await expect(page.getByTestId('desktop-handoff')).toHaveCount(0);
+      await expect(page.getByRole('button', { name: 'Scan an avocado' })).toBeVisible();
+    } else {
+      await expect(page.getByTestId('desktop-handoff')).toHaveCount(0);
+      await expect(page.getByRole('button', { name: 'Scan an avocado' })).toBeVisible();
+    }
+  });
+
+  test('?desktop=1 bypasses the desktop gate immediately and fits at 1440px without overflow', async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name !== 'desktop', 'Desktop-specific gate bypass check.');
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('./?desktop=1');
+    await expect(page.getByTestId('desktop-handoff')).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Scan an avocado' })).toBeVisible();
+    const { scroll, client } = await page.evaluate(() => ({ scroll: document.documentElement.scrollWidth, client: document.documentElement.clientWidth }));
+    expect(scroll).toBeLessThanOrEqual(client);
+  });
+});
 
 test.describe('local mode (default): no model installed', () => {
   test('first run says no model is available, and primary actions are full-size touch targets', async ({ page }) => {
-    await page.goto('./');
+    await openScanner(page);
     await expect(page.getByTestId('model-notice')).toContainText('No validated ripeness model is available yet');
+    await expect(page.getByTestId('sample-gallery')).toHaveCount(0);
     const minTarget = async (name: string) => {
       const box = await page.getByRole('button', { name, exact: true }).boundingBox();
       expect(box, name).not.toBeNull();
       expect(box!.height, name + ' height').toBeGreaterThanOrEqual(44);
     };
-    await minTarget('Start scanning');
+    await minTarget('Scan an avocado');
     await minTarget('Upload photo');
     await minTarget('Settings');
     await uploadFile(page, 'corrupt.jpg');
@@ -25,22 +62,23 @@ test.describe('local mode (default): no model installed', () => {
     await minTarget('Start over');
   });
 
-  test('upload → crop → analyse → explicit unavailable → try again, with no uploads or model requests', async ({ page, baseURL }) => {
+  test('upload → seamless auto-frame & analyse → explicit unavailable → new scan, with no uploads or model requests', async ({ page, baseURL }) => {
     const requests: Request[] = [];
     page.on('request', (r) => requests.push(r));
-    await page.goto('./');
-    await expect(page.getByTestId('model-chip')).toHaveText('Model: unavailable');
+    await openScanner(page);
+    await expect(page.getByTestId('model-chip')).toHaveText('No model');
 
     await uploadFile(page, 'green-300.png');
-    await expect(page.getByTestId('crop-frame')).toBeVisible();
-    const outcome = await analyse(page);
+    await expect(page.getByTestId('result-preview')).toBeVisible();
+    await expect(page.getByTestId('crop-frame')).toHaveCount(0);
+    const outcome = page.getByTestId('analysis-outcome');
     await expect(outcome).toHaveAttribute('data-status', 'unavailable');
     await expect(outcome).toContainText('Model unavailable');
     await expect(page.locator('body')).not.toContainText(/\b(unripe|not ripe|accuracy)\b/i);
     await expect(page.locator('body')).not.toContainText(/\bripe\b/i);
 
     await page.getByRole('button', { name: 'New scan' }).click();
-    await expect(page.getByRole('button', { name: 'Start scanning' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Scan an avocado' })).toBeVisible();
 
     // Privacy: every request is a same-origin GET for static app assets. No request body,
     // no cross-origin request, and — with no installed model — no model or runtime fetch.
@@ -54,9 +92,11 @@ test.describe('local mode (default): no model installed', () => {
     test.info().annotations.push({ type: 'requests', description: requests.map((r) => `${r.method()} ${new URL(r.url()).pathname}`).join(', ') });
   });
 
-  test('EXIF orientation is applied and crop maps to source pixels', async ({ page }) => {
-    await page.goto('./');
+  test('EXIF orientation is applied and Adjust crop maps to source pixels', async ({ page }) => {
+    await openScanner(page);
     await uploadFile(page, 'orientation-6.jpg');
+    await expect(page.getByTestId('result-preview')).toBeVisible();
+    await page.getByRole('button', { name: 'Adjust crop' }).click();
     await expect(page.locator('details.exact-crop')).toContainText('Image 80 × 120 px');
     await setCrop(page, { x: 0, y: 0, size: 56 });
     await analyse(page);
@@ -72,7 +112,7 @@ test.describe('local mode (default): no model installed', () => {
   });
 
   test('rejects corrupt and empty files, then recovers without a reload', async ({ page }) => {
-    await page.goto('./');
+    await openScanner(page);
     const navigations: string[] = [];
     page.on('framenavigated', (f) => f === page.mainFrame() && navigations.push(f.url()));
 
@@ -85,13 +125,15 @@ test.describe('local mode (default): no model installed', () => {
     await page.getByRole('button', { name: 'Start over' }).click();
 
     await uploadFile(page, 'green-300.png');
-    await expect(page.getByTestId('crop-frame')).toBeVisible();
+    await expect(page.getByTestId('result-preview')).toBeVisible();
     expect(navigations).toEqual([]);
   });
 
-  test('crop is keyboard operable', async ({ page }) => {
-    await page.goto('./');
+  test('crop is keyboard operable via Adjust crop', async ({ page }) => {
+    await openScanner(page);
     await uploadFile(page, 'green-300.png');
+    await expect(page.getByTestId('result-preview')).toBeVisible();
+    await page.getByRole('button', { name: 'Adjust crop' }).click();
     const frame = page.getByTestId('crop-frame');
     await expect(frame).toHaveAccessibleName('Crop area: 240 pixel square at 30, 30');
     await frame.focus();
@@ -105,6 +147,7 @@ test.describe('local mode (default): no model installed', () => {
     await page.goto('./');
     const csp = await page.locator('meta[http-equiv="Content-Security-Policy"]').getAttribute('content');
     expect(csp).toContain("connect-src 'self'");
+    expect(csp).toContain("style-src 'self'");
     expect(csp).toContain("default-src 'self'");
   });
 });
@@ -112,18 +155,20 @@ test.describe('local mode (default): no model installed', () => {
 test.describe('simulation mode: synthetic fixture model through real ONNX Runtime Web', () => {
   test('green image → class-b, red image → class-a, always labelled simulated', async ({ page }) => {
     await page.goto('./?mode=simulation');
+    await expect(page.getByTestId('desktop-handoff')).toHaveCount(0);
     await expect(page.getByTestId('mode-banner')).toContainText('Simulation mode');
-    await expect(page.getByTestId('model-chip')).toHaveText(/ripecheck-synthetic-fixture/);
+    await expect(page.getByTestId('model-chip')).toHaveText('Simulated');
+    await expect(page.getByTestId('model-chip')).toHaveAttribute('data-model', /ripecheck-synthetic-fixture/);
 
     await uploadFile(page, 'green-300.png');
-    let outcome = await analyse(page);
+    let outcome = page.getByTestId('analysis-outcome');
     await expect(outcome).toHaveAttribute('data-status', 'simulated-result');
     await expect(outcome).toHaveAttribute('data-top-class', 'class-b');
     await expect(page.getByTestId('provenance-label')).toHaveText('Simulated output — not a ripeness assessment');
 
     await page.getByRole('button', { name: 'New scan' }).click();
     await uploadFile(page, 'red-400x200.png');
-    outcome = await analyse(page);
+    outcome = page.getByTestId('analysis-outcome');
     await expect(outcome).toHaveAttribute('data-top-class', 'class-a');
     await expect(page.getByTestId('provenance-label')).toHaveText('Simulated output — not a ripeness assessment');
   });
@@ -131,7 +176,7 @@ test.describe('simulation mode: synthetic fixture model through real ONNX Runtim
 
 test.describe('shopper result', () => {
   test('plain answer first, model details collapsed unless tester mode is on', async ({ page }) => {
-    await page.goto('./');
+    await openScanner(page);
     await uploadFile(page, 'green-300.png');
     await expect(page.getByTestId('shopper-headline')).toHaveText('No ripeness model yet');
     await expect(page.getByTestId('result-details')).not.toHaveAttribute('open', '');
@@ -148,7 +193,7 @@ test.describe('shopper result', () => {
 
 test.describe('settings', () => {
   test('settings sheet opens, toggles persist across reloads, closes with Escape', async ({ page }) => {
-    await page.goto('./');
+    await openScanner(page);
     await page.getByRole('button', { name: 'Settings' }).click();
     const sheet = page.getByTestId('settings-sheet');
     await expect(sheet).toBeVisible();
@@ -167,8 +212,8 @@ test.describe('settings', () => {
 test.describe('evaluation mode without a candidate model', () => {
   test('reports model unavailable', async ({ page }) => {
     await page.goto('./?mode=evaluation');
-    await expect(page.getByTestId('model-chip')).toHaveText('Model: unavailable');
+    await expect(page.getByTestId('model-chip')).toHaveText('No model');
     await uploadFile(page, 'green-300.png');
-    await expect(await analyse(page)).toHaveAttribute('data-status', 'unavailable');
+    await expect(page.getByTestId('analysis-outcome')).toHaveAttribute('data-status', 'unavailable');
   });
 });

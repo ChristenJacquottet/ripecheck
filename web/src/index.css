@@ -2,80 +2,54 @@
 @import 'tw-animate-css';
 
 /*
- * "Avocado garden" theme — structure from tweakcn's sage-garden (shadcn token set,
- * Antic body, serif display), re-tuned toward avocado: Hass-skin green primary,
- * flesh lime-cream secondary/accent, pit-brown highlight, warm cream paper.
- * Dark mode follows the OS setting.
+ * RipeCheck mobile camera instrument theme — Sunlit Market / Skin & Flesh restraint:
+ * deep #0B100B camera chrome, warm #F8F7EE / #FEFDF8 paper result sheet, #007A3D Hass green
+ * primary CTA, #D7E893 locked reticle brackets, and deep #0B3D22 skin ink.
  */
 @custom-variant dark (@media (prefers-color-scheme: dark));
 
 :root {
-  --radius: 0.85rem;
+  --radius: 0.9rem;
 
-  --background: oklch(0.975 0.012 100);
-  --foreground: oklch(0.25 0.035 138);
-  --card: oklch(0.993 0.006 100);
-  --card-foreground: oklch(0.25 0.035 138);
-  --popover: oklch(0.993 0.006 100);
-  --popover-foreground: oklch(0.25 0.035 138);
-  --primary: oklch(0.45 0.09 143);
-  --primary-foreground: oklch(0.985 0.012 110);
-  --secondary: oklch(0.935 0.06 118);
-  --secondary-foreground: oklch(0.3 0.055 136);
-  --muted: oklch(0.948 0.014 105);
-  --muted-foreground: oklch(0.5 0.03 132);
-  --accent: oklch(0.91 0.075 120);
-  --accent-foreground: oklch(0.28 0.055 138);
-  --destructive: oklch(0.5 0.17 30);
-  --destructive-foreground: oklch(0.985 0 0);
-  --border: oklch(0.9 0.02 108);
-  --input: oklch(0.88 0.022 110);
-  --ring: oklch(0.5 0.11 140);
-  --warning: oklch(0.95 0.06 90);
-  --warning-foreground: oklch(0.42 0.09 70);
+  --background: #f8f7ee;
+  --foreground: #0b3d22;
+  --card: #fefdf8;
+  --card-foreground: #0b3d22;
+  --popover: #fefdf8;
+  --popover-foreground: #0b3d22;
+  --primary: #007a3d;
+  --primary-foreground: #fefdf8;
+  --secondary: #ebf3d1;
+  --secondary-foreground: #0b3d22;
+  --muted: #f0efe3;
+  --muted-foreground: #445f4b;
+  --accent: #e1edb8;
+  --accent-foreground: #0b3d22;
+  --destructive: #b3261e;
+  --destructive-foreground: #ffffff;
+  --border: #dcdcd0;
+  --input: #d2d3c4;
+  --ring: #007a3d;
+  --warning: #fbf1cc;
+  --warning-foreground: #5f4209;
 
-  /* fruit anatomy, used by illustrations and the ripeness scale */
-  --skin: oklch(0.37 0.07 145);
-  --skin-dark: oklch(0.27 0.045 150);
-  --flesh: oklch(0.9 0.11 118);
-  --flesh-edge: oklch(0.78 0.14 128);
-  --pit: oklch(0.47 0.075 55);
+  /* Camera instrument chrome & fruit anatomy tokens */
+  --chrome: #0b100b;
+  --chrome-surface: #141d15;
+  --reticle-lock: #d7e893;
+  --skin: #0b3d22;
+  --skin-dark: #072816;
+  --flesh: #d7e893;
+  --flesh-edge: #9fc76d;
+  --pit: #5a2e1b;
 
-  --chart-1: oklch(0.62 0.12 135);
-  --chart-2: oklch(0.55 0.1 140);
-  --chart-3: oklch(0.42 0.08 145);
-  --chart-4: oklch(0.47 0.075 55);
-  --chart-5: oklch(0.9 0.11 118);
+  --chart-1: #4f9446;
+  --chart-2: #2f6b32;
+  --chart-3: #007a3d;
+  --chart-4: #5a2e1b;
+  --chart-5: #d7e893;
 
-  --shadow-color: oklch(0.3 0.04 140 / 0.08);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: oklch(0.165 0.014 145);
-    --foreground: oklch(0.955 0.014 110);
-    --card: oklch(0.205 0.018 143);
-    --card-foreground: oklch(0.955 0.014 110);
-    --popover: oklch(0.205 0.018 143);
-    --popover-foreground: oklch(0.955 0.014 110);
-    --primary: oklch(0.82 0.13 124);
-    --primary-foreground: oklch(0.2 0.04 140);
-    --secondary: oklch(0.27 0.03 140);
-    --secondary-foreground: oklch(0.93 0.02 115);
-    --muted: oklch(0.245 0.02 142);
-    --muted-foreground: oklch(0.73 0.03 120);
-    --accent: oklch(0.31 0.045 138);
-    --accent-foreground: oklch(0.95 0.03 118);
-    --destructive: oklch(0.66 0.19 28);
-    --border: oklch(0.3 0.022 142);
-    --input: oklch(0.34 0.025 140);
-    --ring: oklch(0.72 0.12 128);
-    --warning: oklch(0.3 0.05 80);
-    --warning-foreground: oklch(0.9 0.09 90);
-    --skin: oklch(0.45 0.08 145);
-    --flesh: oklch(0.85 0.12 120);
-    --shadow-color: oklch(0 0 0 / 0.35);
-  }
+  --shadow-color: rgb(11 61 34 / 0.08);
 }
 
 @theme inline {
@@ -110,6 +84,9 @@
   --color-ring: var(--ring);
   --color-warning: var(--warning);
   --color-warning-foreground: var(--warning-foreground);
+  --color-chrome: var(--chrome);
+  --color-chrome-surface: var(--chrome-surface);
+  --color-reticle-lock: var(--reticle-lock);
   --color-skin: var(--skin);
   --color-flesh: var(--flesh);
   --color-pit: var(--pit);
@@ -119,7 +96,7 @@
   --color-chart-4: var(--chart-4);
   --color-chart-5: var(--chart-5);
 
-  --shadow-soft: 0 1px 2px var(--shadow-color), 0 12px 32px -12px var(--shadow-color);
+  --shadow-soft: 0 1px 2px var(--shadow-color), 0 14px 36px -14px var(--shadow-color);
 }
 
 @layer base {
@@ -128,14 +105,12 @@
   }
   html {
     -webkit-text-size-adjust: 100%;
+    overflow-x: clip;
   }
   body {
     @apply bg-background text-foreground font-sans antialiased;
-    background-image:
-      radial-gradient(60rem 30rem at 110% -10%, color-mix(in oklch, var(--flesh) 22%, transparent), transparent 70%),
-      radial-gradient(40rem 24rem at -20% 110%, color-mix(in oklch, var(--skin) 10%, transparent), transparent 70%);
-    background-attachment: fixed;
     min-height: 100dvh;
+    overflow-x: clip;
   }
   h1,
   h2,

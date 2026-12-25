@@ -1,0 +1,361 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+/* Sunlit Market tokens mapped to shadcn semantic variables and brand utilities. */
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --font-display: var(--font-bricolage), "Segoe UI Black", "Arial Black", system-ui, sans-serif;
+  --font-sans: var(--font-outfit), "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --radius-sm: calc(var(--radius) * 0.5);
+  --radius-md: calc(var(--radius) * 0.75);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+}
+
+@theme {
+  /* Sunlit Market palette (WCAG-AA pairings noted per token). */
+  --color-crema: #fffbea; /* page canvas; skin ink on top */
+  --color-paper: #fffdf5; /* studio sticker surface the editorial photos sit on */
+  --color-sun: #fff27a; /* highlight fills; skin ink on top */
+  --color-lime: #c8e66a; /* chips and kickers; skin ink on top */
+  --color-leaf: #7cc576; /* gradient ends and dots; skin ink on top */
+  --color-zing: #c6f432; /* marks on the dark band */
+  --color-market: #007a3d; /* primary pills; white or crema text */
+  --color-skin: #0b3d22; /* body ink, outlines, hard shadows, the single dark band */
+  --color-skin-2: #0e4a2a; /* raised card on the dark band */
+  --color-chili: #ff7a50; /* hover wipe on pills; skin text on top */
+  --color-dragonfruit: #d62f62; /* research preview sticker; white text */
+  --color-moss: #3e5c46; /* secondary text on light surfaces */
+  --color-pit: #5a2e1b; /* stems and pits */
+  --color-mint: #dde8d8; /* body copy on the dark band */
+  --color-fail: #b3204f; /* failed gate criteria on light surfaces (AA on crema and white) */
+
+  --shadow-sticker: 4px 4px 0 #0b3d22;
+  --shadow-sticker-up: 6px 6px 0 #0b3d22;
+  --shadow-sticker-sm: 3px 3px 0 #0b3d22;
+  --ease-spring: cubic-bezier(0.3, 1, 0.8, 1);
+  --ease-spring-out: cubic-bezier(0.19, 1, 0.22, 1);
+}
+
+:root {
+  --background: #fffbea;
+  --foreground: #0b3d22;
+  --card: #ffffff;
+  --card-foreground: #0b3d22;
+  --popover: #ffffff;
+  --popover-foreground: #0b3d22;
+  --primary: #007a3d;
+  --primary-foreground: #ffffff;
+  --secondary: #fff27a;
+  --secondary-foreground: #0b3d22;
+  --muted: #fffdf5;
+  --muted-foreground: #3e5c46;
+  --accent: #c8e66a;
+  --accent-foreground: #0b3d22;
+  --destructive: #b3261e;
+  --border: #0b3d22;
+  --input: #0b3d22;
+  --ring: #d62f62;
+  --radius: 1.25rem;
+
+  /* Height of the diagonal cut between sections. */
+  --slant: 4vw;
+  /* Let stacked React Bits blocks take their natural height. */
+  --rb-section-min-h: 0px;
+}
+
+@media (max-width: 620px) {
+  :root {
+    --slant: 7vw;
+  }
+}
+
+@layer base {
+  html {
+    background: var(--color-crema);
+    color-scheme: light;
+    scroll-behavior: smooth;
+    scroll-padding-top: 6rem;
+    -webkit-text-size-adjust: 100%;
+    overflow-x: clip;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+
+  body {
+    background: var(--color-crema);
+    color: var(--color-skin);
+    font-family: var(--font-sans);
+    overflow-x: clip;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    font-weight: 800;
+    letter-spacing: -0.025em;
+    line-height: 1.02;
+  }
+
+  ::selection {
+    background: var(--color-sun);
+    color: var(--color-skin);
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-dragonfruit);
+    outline-offset: 3px;
+    border-radius: 8px;
+  }
+}
+
+/* ---------- shared Sunlit Market pieces ---------- */
+@layer components {
+  .pill {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6rem;
+    min-height: 3.5rem;
+    padding: 0 1.75rem;
+    border-radius: 999px;
+    border: 2px solid var(--color-skin);
+    background: var(--color-market);
+    color: #fff;
+    font: 700 1.0625rem/1 var(--font-sans);
+    text-decoration: none;
+    white-space: nowrap;
+    box-shadow: var(--shadow-sticker);
+    cursor: pointer;
+    transition:
+      color 0.3s ease-out,
+      transform 0.3s var(--ease-spring),
+      box-shadow 0.3s ease-out;
+  }
+  /* Chili wipe: a 30deg skewed panel slides in on hover and turns the label skin-green. */
+  .pill::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: -2px -30%;
+    background: var(--color-chili);
+    transform: translateX(-115%) skewX(-30deg);
+    transition: transform 0.3s ease-out;
+  }
+  .pill:hover,
+  .pill:focus-visible {
+    color: var(--color-skin);
+    transform: translate(-2px, -2px);
+    box-shadow: var(--shadow-sticker-up);
+  }
+  .pill:hover::before,
+  .pill:focus-visible::before {
+    transform: translateX(0) skewX(-30deg);
+  }
+  .pill:active {
+    transform: translate(2px, 2px) scale(0.97);
+    box-shadow: 1px 1px 0 var(--color-skin);
+  }
+  .pill .arrow {
+    transition: transform 0.3s var(--ease-spring);
+  }
+  .pill:hover .arrow {
+    transform: translateX(4px);
+  }
+  .pill-ghost {
+    background: #fff;
+    color: var(--color-skin);
+  }
+  .pill-sm {
+    min-height: 2.75rem;
+    padding: 0 1.1rem;
+    font-size: 0.9375rem;
+  }
+  .pill-zing {
+    background: var(--color-zing);
+    color: var(--color-skin);
+  }
+
+  .sticker {
+    background: #fff;
+    border: 2px solid var(--color-skin);
+    border-radius: 20px;
+    box-shadow: var(--shadow-sticker);
+  }
+
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-weight: 700;
+    font-size: 0.9375rem;
+    background: #fff;
+    border: 2px solid var(--color-skin);
+    border-radius: 999px;
+    padding: 0.375rem 0.875rem;
+    box-shadow: var(--shadow-sticker-sm);
+    transform: rotate(-2deg);
+  }
+
+  .micro {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font: 600 0.7rem/1.2 var(--font-sans);
+    color: var(--color-skin);
+    background: rgb(255 255 255 / 0.92);
+    border: 1.5px solid var(--color-skin);
+    border-radius: 999px;
+    padding: 0.25rem 0.55rem;
+  }
+  .micro::before {
+    content: "";
+    flex: none;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--color-leaf);
+    border: 1.5px solid var(--color-skin);
+  }
+
+  .chip-dashed {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    border: 2px dashed var(--color-skin);
+    border-radius: 999px;
+    padding: 0.45rem 0.875rem;
+    font-weight: 600;
+    font-size: 0.9375rem;
+    background: rgb(255 251 234 / 0.75);
+  }
+
+  /* Diagonal section edges, alternating direction. */
+  .slant-l {
+    clip-path: polygon(0 var(--slant), 100% 0, 100% 100%, 0 100%);
+    margin-top: calc(var(--slant) * -1);
+  }
+  .slant-r {
+    clip-path: polygon(0 0, 100% var(--slant), 100% 100%, 0 100%);
+    margin-top: calc(var(--slant) * -1);
+  }
+
+  .hl-white {
+    background: linear-gradient(transparent 58%, #fff 58%, #fff 92%, transparent 92%);
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+  }
+  .hl-lime {
+    background: linear-gradient(transparent 62%, var(--color-lime) 62%, var(--color-lime) 94%, transparent 94%);
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+  }
+
+  /* Squish-on-tap for tactile sticker cards. */
+  .squish {
+    transition: transform 0.2s var(--ease-spring);
+  }
+  .squish:active {
+    transform: scale(0.96);
+  }
+  .fan-squish li:active > [aria-hidden="true"] {
+    transform: scale(0.97);
+  }
+  /* The whole fanned deck is one link, so its caption pill mirrors the link's hover and focus. */
+  .fan-squish li:hover .pill,
+  .fan-squish li:focus-within .pill {
+    color: var(--color-skin);
+  }
+  .fan-squish li:hover .pill::before,
+  .fan-squish li:focus-within .pill::before {
+    transform: translateX(0) skewX(-30deg);
+  }
+  .fan-squish li > [aria-hidden="true"] {
+    transition:
+      opacity 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+      filter 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+      transform 0.2s var(--ease-spring);
+  }
+}
+
+/* Evidence-page type helpers. */
+@utility type-label {
+  font-family: var(--font-mono);
+  font-weight: 500;
+  font-size: 0.75rem;
+  line-height: 1.3;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-moss);
+}
+
+@utility type-caption {
+  font-family: var(--font-sans);
+  font-weight: 400;
+  font-size: 0.9375rem;
+  line-height: 1.55;
+}
+
+/* Hero headline polish: the second line sits on a slight tilt. */
+.hero-tilt {
+  transform: rotate(-2.5deg);
+  transform-origin: left center;
+}
+
+/* Scan line sweeping the phone reticle. */
+@keyframes sunlit-scan {
+  0%,
+  100% {
+    top: 8%;
+  }
+  50% {
+    top: 90%;
+  }
+}
+.scan-line {
+  animation: sunlit-scan 2.8s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scan-line {
+    animation: none;
+  }
+  .pill,
+  .pill::before,
+  .squish,
+  .fan-squish li > [aria-hidden="true"] {
+    transition: none;
+  }
+}

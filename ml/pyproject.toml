@@ -26,6 +26,7 @@ cpu = ["torch>=2.6", "torchvision>=0.21"]
 train = ["torch>=2.6", "torchvision>=0.21"]
 cu132 = ["torch>=2.6", "torchvision>=0.21"]
 cu126 = ["torch>=2.6", "torchvision>=0.21"]
+coreml = ["coremltools>=8.0; sys_platform == 'darwin' or sys_platform == 'linux'"]
 
 [project.scripts]
 ripecheck-ml = "ripecheck_ml.cli:main"

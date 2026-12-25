@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>RipeCheck — Landing Page Design Studies</title>
+    <style>
+      :root {
+        --bg: #f8f7ee;
+        --card: #fefdf8;
+        --ink: #1c3820;
+        --hass: #2f5d34;
+        --moss: #566453;
+        --rule: #dfdfd0;
+        --well: #efeee4;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font: 16px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      }
+      .wrap { max-width: 1120px; margin: 0 auto; padding: 48px 24px 72px; }
+      header { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px; border-bottom: 1px solid var(--rule); padding-bottom: 24px; }
+      h1 { margin: 0; font-size: clamp(2rem, 4vw, 3rem); letter-spacing: -0.03em; line-height: 1.05; }
+      .sub { margin: 8px 0 0; color: var(--moss); max-width: 56ch; }
+      .live-links { display: flex; flex-wrap: wrap; gap: 10px; }
+      .btn {
+        display: inline-flex; align-items: center; gap: 8px;
+        padding: 10px 16px; border-radius: 999px; font-weight: 600; font-size: 14px;
+        text-decoration: none; border: 1px solid var(--rule); background: var(--card); color: var(--ink);
+      }
+      .btn.primary { background: var(--hass); color: #f8f7ee; border-color: var(--hass); }
+      .btn:hover { opacity: 0.9; }
+      h2 { margin: 40px 0 6px; font-size: 1.35rem; letter-spacing: -0.02em; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+      .section-note { margin: 0 0 18px; color: var(--moss); font-size: 14px; }
+      .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 16px; }
+      .card {
+        display: flex; flex-direction: column; justify-content: space-between; gap: 14px;
+        background: var(--card); border: 1px solid var(--rule); border-radius: 20px; padding: 20px;
+        text-decoration: none; color: inherit; transition: transform 150ms ease, border-color 150ms ease;
+      }
+      .card:hover { transform: translateY(-2px); border-color: var(--hass); }
+      .tag {
+        display: inline-block; font: 600 11px/1 ui-monospace, SFMono-Regular, Menlo, monospace;
+        text-transform: uppercase; letter-spacing: 0.08em; color: var(--moss);
+        background: var(--well); padding: 4px 8px; border-radius: 999px; width: fit-content;
+      }
+      .tag.pick { background: #d7e893; color: #1c3820; }
+      .card h3 { margin: 8px 0 4px; font-size: 1.1rem; letter-spacing: -0.015em; }
+      .card p { margin: 0; font-size: 14px; color: var(--moss); }
+      .open { font: 600 13px/1 ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--hass); }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header>
+        <div>
+          <h1>RipeCheck — Brand &amp; Landing Studies</h1>
+          <p class="sub">Six constructed geometric logo marks plus standalone landing concepts grounded in the same verified research numbers, browser-to-Python parity results, CSP worker sandbox, and honest release-gate failure.</p>
+        </div>
+        <div class="live-links">
+          <a class="btn primary" href="./logo/index.html">Logo Proof Sheet (6 Marks) &rarr;</a>
+          <a class="btn" href="https://ripecheck-landing.vercel.app/" target="_blank" rel="noreferrer">Live Landing &rarr;</a>
+          <a class="btn" href="https://ripecheck-ashy.vercel.app/" target="_blank" rel="noreferrer">Live Web Scanner &rarr;</a>
+        </div>
+      </header>
+
+      <h2>
+        <span>Brand Identity — 6 Constructed Logo Marks</span>
+        <a class="btn" href="./logo/index.html">Open Full Proof Sheet &rarr;</a>
+      </h2>
+      <p class="section-note">Pure 100-unit geometric SVG marks inspired by classic mid-century logo modernism. Includes iOS squircle icon tests (light, dark, tinted, sunlit), 16&ndash;96 px scale ladders, wordmark lockups, and a construction-grid toggle.</p>
+      <div class="grid">
+        <a class="card" href="./logo/index.html">
+          <div>
+            <span class="tag pick">Recommended #1 &middot; 03 Check-Pit</span>
+            <h3>Six Constructed RipeCheck Marks</h3>
+            <p>01 Viewfinder Cut, 02 Halved Mon, 03 Check-Pit (recommended), 04 Optical Aperture, 05 Four-Stage Dial, and 06 Produce Stamp — tested on paper, Hass green, and iOS home-screen icons.</p>
+          </div>
+          <span class="open">Inspect All 6 Marks &rarr;</span>
+        </a>
+      </div>
+
+      <h2>
+        <span>Fresh Consumer Directions &mdash; Fruit First (New MVPs)</span>
+      </h2>
+      <p class="section-note">Vibrant, playful consumer-first concepts keeping lab proof one click away in the portfolio case study.</p>
+      <div class="grid">
+        <a class="card" href="./afm/sunlit-market.html">
+          <div>
+            <span class="tag pick">Direction A &middot; Recommended</span>
+            <h3>Sunlit Market</h3>
+            <p>Crema &amp; leaf-to-sun-to-leaf hero, Bricolage Grotesque + Outfit, tilted sticker cards with flip/squish samples, slanted edges, chili wipe buttons, and one dark bridge band.</p>
+          </div>
+          <span class="open">Open Sunlit Market &rarr;</span>
+        </a>
+        <a class="card" href="./afm/pop-botanical.html">
+          <div>
+            <span class="tag pick">Direction B &middot; Bold Poster</span>
+            <h3>Pop-Botanical</h3>
+            <p>Deep night-green poster canvas, electric zing headlines, interactive avocado pit-as-shutter driving a live mock viewfinder, crossing marquee, and flip stage deck.</p>
+          </div>
+          <span class="open">Open Pop-Botanical &rarr;</span>
+        </a>
+      </div>
+
+      <h2>
+        <span>Set A — Research, Instrument &amp; Editorial Studies (01&ndash;05)</span>
+        <a class="btn" href="./fable/index.html">Open Set A Gallery &rarr;</a>
+      </h2>
+      <p class="section-note">Standalone bundled React Bits Pro &amp; Magic UI concepts with interactive figures and live checks.</p>
+      <div class="grid">
+        <a class="card" href="./fable/01-cyanotype-monograph.html">
+          <div>
+            <span class="tag">01 &middot; Botanical Plate</span>
+            <h3>Cyanotype Monograph</h3>
+            <p>Prussian-blue specimen plates, Dappled Light, Drafting Cursor, interactive lighting comparisons.</p>
+          </div>
+          <span class="open">Open 01 &rarr;</span>
+        </a>
+        <a class="card" href="./fable/02-field-instrument.html">
+          <div>
+            <span class="tag">02 &middot; Hardware Bench</span>
+            <h3>Field Instrument</h3>
+            <p>Anodized bench panel with tactile knobs, parked unmeasured meters, seven-segment displays, Circuit Flash.</p>
+          </div>
+          <span class="open">Open 02 &rarr;</span>
+        </a>
+        <a class="card" href="./fable/03-lab-notebook.html">
+          <div>
+            <span class="tag pick">03 &middot; Set A Top Pick</span>
+            <h3>Lab Notebook</h3>
+            <p>Distill-style interactive research write-up with six interrogable figures, Pipeline, and live systems checks.</p>
+          </div>
+          <span class="open">Open 03 &rarr;</span>
+        </a>
+        <a class="card" href="./fable/04-bento-systems.html">
+          <div>
+            <span class="tag">04 &middot; Kinetic Bento</span>
+            <h3>Bento Systems</h3>
+            <p>Aubergine and flesh product board built around ten Magic UI kinetic system tiles.</p>
+          </div>
+          <span class="open">Open 04 &rarr;</span>
+        </a>
+        <a class="card" href="./fable/05-eye-test.html">
+          <div>
+            <span class="tag">05 &middot; Wildcard</span>
+            <h3>The Eye Test</h3>
+            <p>Optometry chart where caveats are lines 5&ndash;9, interactive phoropter, and duochrome release gate.</p>
+          </div>
+          <span class="open">Open 05 &rarr;</span>
+        </a>
+      </div>
+
+      <h2>
+        <span>Set B — Calibration, Boundary &amp; Gate Studies (01&ndash;05)</span>
+        <a class="btn" href="./astra/index.html">Open Set B Gallery &rarr;</a>
+      </h2>
+      <p class="section-note">Five distinct visual worlds with interactive lighting scrubbers, CSP sandbox checks, and gate registers.</p>
+      <div class="grid">
+        <a class="card" href="./astra/01-lumen-bench.html">
+          <div>
+            <span class="tag">01 &middot; Calibration Bench</span>
+            <h3>Lumen Bench</h3>
+            <p>Optical calibration bench exploring studio-to-store lighting degradation and foreground mask drift.</p>
+          </div>
+          <span class="open">Open 01 &rarr;</span>
+        </a>
+        <a class="card" href="./astra/02-boundary-layer.html">
+          <div>
+            <span class="tag">02 &middot; Privacy Boundary</span>
+            <h3>Boundary Layer</h3>
+            <p>Systems architecture focus on the CSP worker sandbox, zero-upload proof, and numerical parity.</p>
+          </div>
+          <span class="open">Open 02 &rarr;</span>
+        </a>
+        <a class="card" href="./astra/03-the-hass-papers.html">
+          <div>
+            <span class="tag">03 &middot; Research Paper</span>
+            <h3>The Hass Papers</h3>
+            <p>Editorial monograph presenting the grouped Hass dataset findings and augmentation study.</p>
+          </div>
+          <span class="open">Open 03 &rarr;</span>
+        </a>
+        <a class="card" href="./astra/04-gate-register.html">
+          <div>
+            <span class="tag pick">04 &middot; Set B Top Pick</span>
+            <h3>Gate Register</h3>
+            <p>Inspectable ten-criterion release-gate register showing exactly why the studio candidate stayed out of production.</p>
+          </div>
+          <span class="open">Open 04 &rarr;</span>
+        </a>
+        <a class="card" href="./astra/05-hass-standard.html">
+          <div>
+            <span class="tag">05 &middot; Standard Sheet</span>
+            <h3>Hass Standard</h3>
+            <p>Industrial specification sheet and visual poster combining produce-crate clarity with engineering telemetry.</p>
+          </div>
+          <span class="open">Open 05 &rarr;</span>
+        </a>
+      </div>
+    </div>
+  </body>
+</html>

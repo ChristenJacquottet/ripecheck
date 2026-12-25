@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { ArrowUpRight, CircleCheck, Cpu, Images, ShieldCheck, TriangleAlert } from 'lucide-react';
+import { ArrowUpRight, CircleCheck, Cpu, ShieldCheck, TriangleAlert } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Card } from '@/components/ui/card';
 import { cn } from '@/lib/utils';
@@ -10,59 +10,7 @@ import type { CropRect } from '../crop/geometry';
 import type { ColorStats } from '../inference/colorStats';
 import type { AnalysisOutcome, AppMode } from '../inference/outcome';
 import { preprocess } from '../inference/preprocess';
-import { SAMPLE_BY_ID, SAMPLES, type SampleId } from '../samples/procedural';
-import { sampleThumbnail } from '../samples/sampleFile';
-
-const THUMB = { width: 144, height: 192 };
-
-function SampleThumb({ id }: { id: SampleId }) {
-  const ref = useRef<HTMLCanvasElement>(null);
-  useEffect(() => {
-    const ctx = ref.current?.getContext('2d');
-    // Decorative: without canvas pixel access (some test DOMs) the tile just stays blank.
-    if (typeof ImageData !== 'function' || typeof ctx?.putImageData !== 'function') return;
-    ctx.putImageData(sampleThumbnail(id, THUMB.width, THUMB.height), 0, 0);
-  }, [id]);
-  return <canvas ref={ref} width={THUMB.width} height={THUMB.height} aria-hidden="true" className="aspect-[3/4] w-full rounded-lg bg-muted shadow-sm" />;
-}
-
-/**
- * Start-screen gallery: one click runs a drawn avocado through the real on-device
- * pipeline, for visitors without a camera or an avocado to hand.
- */
-export function SampleGallery({ onPick, disabled }: { onPick: (id: SampleId) => void; disabled?: boolean }) {
-  return (
-    <section aria-labelledby="samples-title" className="w-full max-w-md space-y-3 rounded-2xl border border-dashed bg-card/70 p-3 text-left sm:p-4" data-testid="sample-gallery">
-      <div className="flex items-center gap-2">
-        <Images className="size-4 shrink-0 text-primary" aria-hidden="true" />
-        <h3 id="samples-title" className="font-display text-lg font-semibold leading-tight">
-          No avocado handy? Try a sample
-        </h3>
-      </div>
-      <ul className="grid grid-cols-3 gap-2 sm:grid-cols-5">
-        {SAMPLES.map((s) => (
-          <li key={s.id}>
-            <button
-              type="button"
-              onClick={() => onPick(s.id)}
-              disabled={disabled}
-              aria-label={`Try sample: ${s.title}. ${s.hint}.`}
-              data-sample={s.id}
-              className="flex w-full min-w-0 flex-col items-center gap-1 rounded-xl p-1 text-center outline-none transition-colors hover:bg-muted/70 focus-visible:ring-[3px] focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50"
-            >
-              <SampleThumb id={s.id} />
-              <span className="w-full text-xs font-medium leading-tight text-balance">{s.title}</span>
-            </button>
-          </li>
-        ))}
-      </ul>
-      <p className="text-xs text-muted-foreground">
-        Computer-drawn illustrations, not photos. Each one goes through the same on-device steps as your own photo (decode, crop, quality check, preprocessing, model), and
-        nothing is uploaded.
-      </p>
-    </section>
-  );
-}
+import { SAMPLE_BY_ID, type SampleId } from '../samples/procedural';
 
 /** Input size shown when no model is loaded: the size RipeCheck's models have used so far. */
 const DEFAULT_MODEL_INPUT = { width: 224, height: 224 } as const;
@@ -181,7 +129,7 @@ export function SampleWalkthrough({ id, image, crop, outcome, quality, color, mo
         </Step>
         <Step n={2} title="Cropped">
           <p>
-            A {crop.width} px square at {crop.x}, {crop.y}, in source pixels. Move the square on the photo and press Analyse again to see each step change.
+            A {crop.width} px square at {crop.x}, {crop.y}, in source pixels. Tap Adjust crop to move the square and see each step change.
           </p>
         </Step>
         <Step n={3} title="Photo-quality check" tone={quality?.issue ? 'warn' : 'ok'} testId="walkthrough-quality">

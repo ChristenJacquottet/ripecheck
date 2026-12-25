@@ -1,0 +1,670 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		/* Public RipeCheck target sources (ZERO collector / Keychain / sync files) */
+		A10000010000000000000001 /* RipeCheckTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000010000000000000001 /* RipeCheckTheme.swift */; };
+		A10000020000000000000001 /* ImagePixelExtractor.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000020000000000000001 /* ImagePixelExtractor.swift */; };
+		A10000030000000000000001 /* CameraSessionManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000030000000000000001 /* CameraSessionManager.swift */; };
+		A10000040000000000000001 /* CameraPreviewView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000040000000000000001 /* CameraPreviewView.swift */; };
+		A10000060000000000000001 /* AppViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000060000000000000001 /* AppViewModel.swift */; };
+		A10000070000000000000001 /* ReticleOverlayView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000070000000000000001 /* ReticleOverlayView.swift */; };
+		A10000080000000000000001 /* ScannerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000080000000000000001 /* ScannerView.swift */; };
+		A10000090000000000000001 /* AnalysisResultSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000090000000000000001 /* AnalysisResultSheet.swift */; };
+		A100000C0000000000000001 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B100000C0000000000000001 /* SettingsView.swift */; };
+		A100000D0000000000000001 /* RootTabView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B100000D0000000000000001 /* RootTabView.swift */; };
+		A100000E0000000000000001 /* RipeCheckApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = B100000E0000000000000001 /* RipeCheckApp.swift */; };
+		A100000F0000000000000001 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = B100000F0000000000000001 /* Assets.xcassets */; };
+		A10000110000000000000001 /* Fraunces-Variable.ttf in Resources */ = {isa = PBXBuildFile; fileRef = B10000140000000000000001 /* Fraunces-Variable.ttf */; };
+		A10000120000000000000001 /* OFL.txt in Resources */ = {isa = PBXBuildFile; fileRef = B10000150000000000000001 /* OFL.txt */; };
+		A10000100000000000000001 /* RipeCheckCore in Frameworks */ = {isa = PBXBuildFile; productRef = E10000010000000000000001 /* RipeCheckCore */; };
+
+		/* Private owner RipeCheckFieldCollector target sources (defines FIELD_COLLECTOR) */
+		A20000010000000000000001 /* RipeCheckTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000010000000000000001 /* RipeCheckTheme.swift */; };
+		A20000020000000000000001 /* ImagePixelExtractor.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000020000000000000001 /* ImagePixelExtractor.swift */; };
+		A20000030000000000000001 /* CameraSessionManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000030000000000000001 /* CameraSessionManager.swift */; };
+		A20000040000000000000001 /* CameraPreviewView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000040000000000000001 /* CameraPreviewView.swift */; };
+		A20000050000000000000001 /* KeychainCredentialsStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000050000000000000001 /* KeychainCredentialsStore.swift */; };
+		A20000060000000000000001 /* AppViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000060000000000000001 /* AppViewModel.swift */; };
+		A20000070000000000000001 /* ReticleOverlayView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000070000000000000001 /* ReticleOverlayView.swift */; };
+		A20000080000000000000001 /* ScannerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000080000000000000001 /* ScannerView.swift */; };
+		A20000090000000000000001 /* AnalysisResultSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000090000000000000001 /* AnalysisResultSheet.swift */; };
+		A200000A0000000000000001 /* FieldCollectorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B100000A0000000000000001 /* FieldCollectorView.swift */; };
+		A200000B0000000000000001 /* FruitDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B100000B0000000000000001 /* FruitDetailView.swift */; };
+		A200000C0000000000000001 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B100000C0000000000000001 /* SettingsView.swift */; };
+		A200000D0000000000000001 /* RootTabView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B100000D0000000000000001 /* RootTabView.swift */; };
+		A200000E0000000000000001 /* RipeCheckApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = B100000E0000000000000001 /* RipeCheckApp.swift */; };
+		A200000F0000000000000001 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = B100000F0000000000000001 /* Assets.xcassets */; };
+		A20000120000000000000001 /* Fraunces-Variable.ttf in Resources */ = {isa = PBXBuildFile; fileRef = B10000140000000000000001 /* Fraunces-Variable.ttf */; };
+		A20000130000000000000001 /* OFL.txt in Resources */ = {isa = PBXBuildFile; fileRef = B10000150000000000000001 /* OFL.txt */; };
+		A20000100000000000000001 /* RipeCheckCore in Frameworks */ = {isa = PBXBuildFile; productRef = E10000030000000000000001 /* RipeCheckCore */; };
+		A20000110000000000000001 /* RipeCheckFieldCollectorCore in Frameworks */ = {isa = PBXBuildFile; productRef = E10000040000000000000001 /* RipeCheckFieldCollectorCore */; };
+
+		/* Unit test target for public RipeCheck target */
+		A10000200000000000000001 /* RipeCheckAppTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000200000000000000001 /* RipeCheckAppTests.swift */; };
+		A10000210000000000000001 /* RipeCheckCore in Frameworks */ = {isa = PBXBuildFile; productRef = E10000020000000000000001 /* RipeCheckCore */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		C10000010000000000000001 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = F10000010000000000000001 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = D10000010000000000000001;
+			remoteInfo = RipeCheck;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		B10000010000000000000001 /* RipeCheckTheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RipeCheckTheme.swift; sourceTree = "<group>"; };
+		B10000020000000000000001 /* ImagePixelExtractor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImagePixelExtractor.swift; sourceTree = "<group>"; };
+		B10000030000000000000001 /* CameraSessionManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CameraSessionManager.swift; sourceTree = "<group>"; };
+		B10000040000000000000001 /* CameraPreviewView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CameraPreviewView.swift; sourceTree = "<group>"; };
+		B10000050000000000000001 /* KeychainCredentialsStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeychainCredentialsStore.swift; sourceTree = "<group>"; };
+		B10000060000000000000001 /* AppViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppViewModel.swift; sourceTree = "<group>"; };
+		B10000070000000000000001 /* ReticleOverlayView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReticleOverlayView.swift; sourceTree = "<group>"; };
+		B10000080000000000000001 /* ScannerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScannerView.swift; sourceTree = "<group>"; };
+		B10000090000000000000001 /* AnalysisResultSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnalysisResultSheet.swift; sourceTree = "<group>"; };
+		B100000A0000000000000001 /* FieldCollectorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FieldCollectorView.swift; sourceTree = "<group>"; };
+		B100000B0000000000000001 /* FruitDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FruitDetailView.swift; sourceTree = "<group>"; };
+		B100000C0000000000000001 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
+		B100000D0000000000000001 /* RootTabView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootTabView.swift; sourceTree = "<group>"; };
+		B100000E0000000000000001 /* RipeCheckApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RipeCheckApp.swift; sourceTree = "<group>"; };
+		B100000F0000000000000001 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		B10000140000000000000001 /* Fraunces-Variable.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Fraunces-Variable.ttf"; sourceTree = "<group>"; };
+		B10000150000000000000001 /* OFL.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = OFL.txt; sourceTree = "<group>"; };
+		B10000100000000000000001 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		B10000120000000000000001 /* Info-FieldCollector.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "Info-FieldCollector.plist"; sourceTree = "<group>"; };
+		B10000110000000000000001 /* RipeCheck.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = RipeCheck.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		B10000130000000000000001 /* RipeCheckFieldCollector.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = RipeCheckFieldCollector.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		B10000200000000000000001 /* RipeCheckAppTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RipeCheckAppTests.swift; sourceTree = "<group>"; };
+		B10000210000000000000001 /* RipeCheckTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = RipeCheckTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		D20000010000000000000001 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A10000100000000000000001 /* RipeCheckCore in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		D20000020000000000000001 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A10000210000000000000001 /* RipeCheckCore in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		D20000030000000000000001 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A20000100000000000000001 /* RipeCheckCore in Frameworks */,
+				A20000110000000000000001 /* RipeCheckFieldCollectorCore in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		G10000010000000000000001 = {
+			isa = PBXGroup;
+			children = (
+				G10000020000000000000001 /* RipeCheckApp */,
+				G10000070000000000000001 /* RipeCheckAppTests */,
+				G10000080000000000000001 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		G10000020000000000000001 /* RipeCheckApp */ = {
+			isa = PBXGroup;
+			children = (
+				B10000100000000000000001 /* Info.plist */,
+				B10000120000000000000001 /* Info-FieldCollector.plist */,
+				B100000F0000000000000001 /* Assets.xcassets */,
+				G10000090000000000000001 /* Resources */,
+				G10000030000000000000001 /* Theme */,
+				G10000040000000000000001 /* Camera */,
+				G10000050000000000000001 /* Models */,
+				G10000060000000000000001 /* Views */,
+			);
+			path = RipeCheckApp;
+			sourceTree = "<group>";
+		};
+		G10000030000000000000001 /* Theme */ = {
+			isa = PBXGroup;
+			children = (
+				B10000010000000000000001 /* RipeCheckTheme.swift */,
+			);
+			path = Theme;
+			sourceTree = "<group>";
+		};
+		G10000090000000000000001 /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				G100000A0000000000000001 /* Fonts */,
+			);
+			path = Resources;
+			sourceTree = "<group>";
+		};
+		G100000A0000000000000001 /* Fonts */ = {
+			isa = PBXGroup;
+			children = (
+				B10000140000000000000001 /* Fraunces-Variable.ttf */,
+				B10000150000000000000001 /* OFL.txt */,
+			);
+			path = Fonts;
+			sourceTree = "<group>";
+		};
+		G10000040000000000000001 /* Camera */ = {
+			isa = PBXGroup;
+			children = (
+				B10000020000000000000001 /* ImagePixelExtractor.swift */,
+				B10000030000000000000001 /* CameraSessionManager.swift */,
+				B10000040000000000000001 /* CameraPreviewView.swift */,
+			);
+			path = Camera;
+			sourceTree = "<group>";
+		};
+		G10000050000000000000001 /* Models */ = {
+			isa = PBXGroup;
+			children = (
+				B10000050000000000000001 /* KeychainCredentialsStore.swift */,
+				B10000060000000000000001 /* AppViewModel.swift */,
+			);
+			path = Models;
+			sourceTree = "<group>";
+		};
+		G10000060000000000000001 /* Views */ = {
+			isa = PBXGroup;
+			children = (
+				B10000070000000000000001 /* ReticleOverlayView.swift */,
+				B10000080000000000000001 /* ScannerView.swift */,
+				B10000090000000000000001 /* AnalysisResultSheet.swift */,
+				B100000A0000000000000001 /* FieldCollectorView.swift */,
+				B100000B0000000000000001 /* FruitDetailView.swift */,
+				B100000C0000000000000001 /* SettingsView.swift */,
+				B100000D0000000000000001 /* RootTabView.swift */,
+				B100000E0000000000000001 /* RipeCheckApp.swift */,
+			);
+			path = Views;
+			sourceTree = "<group>";
+		};
+		G10000070000000000000001 /* RipeCheckAppTests */ = {
+			isa = PBXGroup;
+			children = (
+				B10000200000000000000001 /* RipeCheckAppTests.swift */,
+			);
+			path = RipeCheckAppTests;
+			sourceTree = "<group>";
+		};
+		G10000080000000000000001 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				B10000110000000000000001 /* RipeCheck.app */,
+				B10000130000000000000001 /* RipeCheckFieldCollector.app */,
+				B10000210000000000000001 /* RipeCheckTests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		D10000010000000000000001 /* RipeCheck */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = F20000020000000000000001 /* Build configuration list for PBXNativeTarget "RipeCheck" */;
+			buildPhases = (
+				D30000010000000000000001 /* Sources */,
+				D20000010000000000000001 /* Frameworks */,
+				D40000010000000000000001 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = RipeCheck;
+			packageProductDependencies = (
+				E10000010000000000000001 /* RipeCheckCore */,
+			);
+			productName = RipeCheck;
+			productReference = B10000110000000000000001 /* RipeCheck.app */;
+			productType = "com.apple.product-type.application";
+		};
+		D10000030000000000000001 /* RipeCheckFieldCollector */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = F20000040000000000000001 /* Build configuration list for PBXNativeTarget "RipeCheckFieldCollector" */;
+			buildPhases = (
+				D30000030000000000000001 /* Sources */,
+				D20000030000000000000001 /* Frameworks */,
+				D40000030000000000000001 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = RipeCheckFieldCollector;
+			packageProductDependencies = (
+				E10000030000000000000001 /* RipeCheckCore */,
+				E10000040000000000000001 /* RipeCheckFieldCollectorCore */,
+			);
+			productName = RipeCheckFieldCollector;
+			productReference = B10000130000000000000001 /* RipeCheckFieldCollector.app */;
+			productType = "com.apple.product-type.application";
+		};
+		D10000020000000000000001 /* RipeCheckTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = F20000030000000000000001 /* Build configuration list for PBXNativeTarget "RipeCheckTests" */;
+			buildPhases = (
+				D30000020000000000000001 /* Sources */,
+				D20000020000000000000001 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				C20000010000000000000001 /* PBXTargetDependency */,
+			);
+			name = RipeCheckTests;
+			packageProductDependencies = (
+				E10000020000000000000001 /* RipeCheckCore */,
+			);
+			productName = RipeCheckTests;
+			productReference = B10000210000000000000001 /* RipeCheckTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		F10000010000000000000001 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 1600;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+					D10000010000000000000001 = {
+						CreatedOnToolsVersion = 16.0;
+						DevelopmentTeam = 79ZMFN56R2;
+						ProvisioningStyle = Automatic;
+					};
+					D10000030000000000000001 = {
+						CreatedOnToolsVersion = 16.0;
+						DevelopmentTeam = 79ZMFN56R2;
+						ProvisioningStyle = Automatic;
+					};
+					D10000020000000000000001 = {
+						CreatedOnToolsVersion = 16.0;
+						DevelopmentTeam = 79ZMFN56R2;
+						ProvisioningStyle = Automatic;
+						TestTargetID = D10000010000000000000001;
+					};
+				};
+			};
+			buildConfigurationList = F20000010000000000000001 /* Build configuration list for PBXProject "RipeCheck" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = G10000010000000000000001;
+			packageReferences = (
+				E20000010000000000000001 /* XCLocalSwiftPackageReference "." */,
+			);
+			productRefGroup = G10000080000000000000001 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				D10000010000000000000001 /* RipeCheck */,
+				D10000030000000000000001 /* RipeCheckFieldCollector */,
+				D10000020000000000000001 /* RipeCheckTests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		D40000010000000000000001 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A100000F0000000000000001 /* Assets.xcassets in Resources */,
+				A10000110000000000000001 /* Fraunces-Variable.ttf in Resources */,
+				A10000120000000000000001 /* OFL.txt in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		D40000030000000000000001 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A200000F0000000000000001 /* Assets.xcassets in Resources */,
+				A20000120000000000000001 /* Fraunces-Variable.ttf in Resources */,
+				A20000130000000000000001 /* OFL.txt in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		D30000010000000000000001 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A10000010000000000000001 /* RipeCheckTheme.swift in Sources */,
+				A10000020000000000000001 /* ImagePixelExtractor.swift in Sources */,
+				A10000030000000000000001 /* CameraSessionManager.swift in Sources */,
+				A10000040000000000000001 /* CameraPreviewView.swift in Sources */,
+				A10000060000000000000001 /* AppViewModel.swift in Sources */,
+				A10000070000000000000001 /* ReticleOverlayView.swift in Sources */,
+				A10000080000000000000001 /* ScannerView.swift in Sources */,
+				A10000090000000000000001 /* AnalysisResultSheet.swift in Sources */,
+				A100000C0000000000000001 /* SettingsView.swift in Sources */,
+				A100000D0000000000000001 /* RootTabView.swift in Sources */,
+				A100000E0000000000000001 /* RipeCheckApp.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		D30000030000000000000001 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A20000010000000000000001 /* RipeCheckTheme.swift in Sources */,
+				A20000020000000000000001 /* ImagePixelExtractor.swift in Sources */,
+				A20000030000000000000001 /* CameraSessionManager.swift in Sources */,
+				A20000040000000000000001 /* CameraPreviewView.swift in Sources */,
+				A20000050000000000000001 /* KeychainCredentialsStore.swift in Sources */,
+				A20000060000000000000001 /* AppViewModel.swift in Sources */,
+				A20000070000000000000001 /* ReticleOverlayView.swift in Sources */,
+				A20000080000000000000001 /* ScannerView.swift in Sources */,
+				A20000090000000000000001 /* AnalysisResultSheet.swift in Sources */,
+				A200000A0000000000000001 /* FieldCollectorView.swift in Sources */,
+				A200000B0000000000000001 /* FruitDetailView.swift in Sources */,
+				A200000C0000000000000001 /* SettingsView.swift in Sources */,
+				A200000D0000000000000001 /* RootTabView.swift in Sources */,
+				A200000E0000000000000001 /* RipeCheckApp.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		D30000020000000000000001 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A10000200000000000000001 /* RipeCheckAppTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		C20000010000000000000001 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = D10000010000000000000001 /* RipeCheck */;
+			targetProxy = C10000010000000000000001 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		F30000010000000000000001 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		F30000020000000000000001 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_VERSION = 5.0;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		/* Public RipeCheck target configs (no FIELD_COLLECTOR flag) */
+		F30000030000000000000001 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_ACCENT_COLOR_NAME = AccentColor;
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 79ZMFN56R2;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = RipeCheckApp/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.christenjacquottet.ripecheck;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		F30000040000000000000001 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_ACCENT_COLOR_NAME = AccentColor;
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 79ZMFN56R2;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = RipeCheckApp/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.christenjacquottet.ripecheck;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		/* Private owner RipeCheckFieldCollector target configs (defines FIELD_COLLECTOR) */
+		F30000070000000000000001 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_ACCENT_COLOR_NAME = AccentColor;
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 79ZMFN56R2;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = "RipeCheckApp/Info-FieldCollector.plist";
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.christenjacquottet.ripecheck.fieldcollector;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) FIELD_COLLECTOR";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		F30000080000000000000001 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_ACCENT_COLOR_NAME = AccentColor;
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 79ZMFN56R2;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = "RipeCheckApp/Info-FieldCollector.plist";
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.christenjacquottet.ripecheck.fieldcollector;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) FIELD_COLLECTOR";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		/* Unit tests for public RipeCheck target */
+		F30000050000000000000001 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = 79ZMFN56R2;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.christenjacquottet.ripecheck.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/RipeCheck.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/RipeCheck";
+			};
+			name = Debug;
+		};
+		F30000060000000000000001 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = 79ZMFN56R2;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.christenjacquottet.ripecheck.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/RipeCheck.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/RipeCheck";
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		F20000010000000000000001 /* Build configuration list for PBXProject "RipeCheck" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				F30000010000000000000001 /* Debug */,
+				F30000020000000000000001 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		F20000020000000000000001 /* Build configuration list for PBXNativeTarget "RipeCheck" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				F30000030000000000000001 /* Debug */,
+				F30000040000000000000001 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		F20000040000000000000001 /* Build configuration list for PBXNativeTarget "RipeCheckFieldCollector" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				F30000070000000000000001 /* Debug */,
+				F30000080000000000000001 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		F20000030000000000000001 /* Build configuration list for PBXNativeTarget "RipeCheckTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				F30000050000000000000001 /* Debug */,
+				F30000060000000000000001 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		E20000010000000000000001 /* XCLocalSwiftPackageReference "." */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = .;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		E10000010000000000000001 /* RipeCheckCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = RipeCheckCore;
+		};
+		E10000020000000000000001 /* RipeCheckCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = RipeCheckCore;
+		};
+		E10000030000000000000001 /* RipeCheckCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = RipeCheckCore;
+		};
+		E10000040000000000000001 /* RipeCheckFieldCollectorCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = RipeCheckFieldCollectorCore;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = F10000010000000000000001 /* Project object */;
+}

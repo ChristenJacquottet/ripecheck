@@ -1,13 +1,14 @@
 /**
- * Live scanning: while the camera is open and a model is loaded, analyse the pixels under
- * the reticle a few times per second and show a smoothed result. Frames are copied 1:1
- * (no browser resampling) so the canonical preprocessing still applies. The loop is a
- * self-scheduling timeout that is cancelled on disable/unmount and never overlaps itself.
+ * Live scanning & live auto-framing: while the camera is open, track the foreground
+ * subject on a tiny downscaled canvas (even when no model is installed) and, when a model
+ * is loaded, analyse the framed pixels a few times per second with EMA-smoothed scores.
+ * Frames are copied 1:1 for inference so canonical preprocessing always applies.
  */
 import { useEffect, useRef, useState, type RefObject } from 'react';
-import { coverReticleToSource, type CropRect } from '../crop/geometry';
+import { clampSquareCrop, coverReticleToSource, type CropRect, type Size } from '../crop/geometry';
 import type { LoadResult } from '../inference/adapter';
 import type { AnalysisOutcome, ClassScore } from '../inference/outcome';
+import { createAutoFramer } from './autoFrame';
 import { assessQuality, type QualityResult } from './quality';
 
 export type LiveState =
@@ -27,6 +28,13 @@ export type LiveState =
       quality: QualityResult;
     };
 
+export interface LiveAutoFrameState {
+  crop: CropRect | null;
+  detected: boolean;
+  frame: Size | null;
+  container: Size | null;
+}
+
 /** Readings in a row that must agree before the result counts as steady. */
 export const STABLE_FRAMES = 3;
 
@@ -45,14 +53,115 @@ export function smoothOutcome(prev: AnalysisOutcome | null, next: AnalysisOutcom
   return { ...next, scores, top, status: top.probability < next.minConfidence ? 'uncertain' : next.resultKind };
 }
 
+/**
+ * Lightweight live foreground tracker: downscales the video feed to <= 96px on the longest
+ * side and computes an EMA-smoothed square crop in native source pixels. Works with zero
+ * model/worker dependency so auto-framing runs even when no model is installed.
+ */
+export function useLiveAutoFrame(opts: {
+  video: RefObject<HTMLVideoElement | null>;
+  enabled: boolean;
+  reticle: number;
+  intervalMs?: number;
+  cropRef?: RefObject<{ crop: CropRect; detected: boolean } | null>;
+}): LiveAutoFrameState {
+  const { video: videoRef, enabled, reticle, intervalMs = 240, cropRef } = opts;
+  const [state, setState] = useState<LiveAutoFrameState>({ crop: null, detected: false, frame: null, container: null });
+
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!enabled || !video) return;
+    let cancelled = false;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const framer = createAutoFramer({ alpha: 0.35, grid: 48 });
+    const canvas = document.createElement('canvas');
+    const ctx = canvas.getContext('2d', { willReadFrequently: true, alpha: false });
+
+    const schedule = (ms: number) => {
+      if (!cancelled) timer = setTimeout(tick, ms);
+    };
+
+    const tick = () => {
+      if (cancelled) return;
+      const fw = video.videoWidth;
+      const fh = video.videoHeight;
+      if (!ctx || video.readyState < 2 || fw === 0 || fh === 0 || video.clientWidth === 0 || video.clientHeight === 0) {
+        return schedule(180);
+      }
+      const fallback = coverReticleToSource({ width: video.clientWidth, height: video.clientHeight }, { width: fw, height: fh }, reticle);
+      const scale = Math.min(1, 96 / Math.max(fw, fh));
+      const sw = Math.max(8, Math.round(fw * scale));
+      const sh = Math.max(8, Math.round(fh * scale));
+      if (canvas.width !== sw || canvas.height !== sh) {
+        canvas.width = sw;
+        canvas.height = sh;
+      }
+      ctx.drawImage(video, 0, 0, sw, sh);
+      const small = ctx.getImageData(0, 0, sw, sh);
+      const smallFallback = clampSquareCrop(
+        {
+          x: fallback.x * (sw / fw),
+          y: fallback.y * (sh / fh),
+          width: fallback.width * (sw / fw),
+          height: fallback.height * (sh / fh),
+        },
+        { width: sw, height: sh },
+      );
+      const res = framer.update(small, smallFallback);
+      let crop = fallback;
+      if (res.detected) {
+        // Keep the live reticle inside the visible object-cover viewport so corner brackets
+        // never clip off the edges of a tall phone screen.
+        const coverScale = Math.max(video.clientWidth / fw, video.clientHeight / fh);
+        const visW = video.clientWidth / coverScale;
+        const visH = video.clientHeight / coverScale;
+        const margin = Math.min(visW, visH) * 0.06;
+        const maxVisSide = Math.max(32, Math.min(visW, visH) - margin * 2);
+        const rawSide = (res.crop.width * fw) / sw;
+        const side = Math.min(rawSide, maxVisSide);
+        const rawCx = ((res.crop.x + res.crop.width / 2) * fw) / sw;
+        const rawCy = ((res.crop.y + res.crop.height / 2) * fh) / sh;
+        const minX = (fw - visW) / 2 + margin;
+        const maxX = (fw + visW) / 2 - margin - side;
+        const minY = (fh - visH) / 2 + margin;
+        const maxY = (fh + visH) / 2 - margin - side;
+        const x = Math.min(Math.max(rawCx - side / 2, minX), Math.max(minX, maxX));
+        const y = Math.min(Math.max(rawCy - side / 2, minY), Math.max(minY, maxY));
+        crop = clampSquareCrop({ x, y, width: side, height: side }, { width: fw, height: fh });
+      }
+      if (cropRef) cropRef.current = { crop, detected: res.detected };
+      setState({
+        crop,
+        detected: res.detected,
+        frame: { width: fw, height: fh },
+        container: { width: video.clientWidth, height: video.clientHeight },
+      });
+      schedule(intervalMs);
+    };
+
+    schedule(80);
+    return () => {
+      cancelled = true;
+      if (timer) clearTimeout(timer);
+      if (cropRef) cropRef.current = null;
+      canvas.width = 0;
+      canvas.height = 0;
+      setState({ crop: null, detected: false, frame: null, container: null });
+    };
+  }, [enabled, videoRef, reticle, intervalMs, cropRef]);
+
+  return enabled ? state : { crop: null, detected: false, frame: null, container: null };
+}
+
 export function useLiveScan(opts: {
   video: RefObject<HTMLVideoElement | null>;
   enabled: boolean;
   intervalMs: number;
   reticle: number;
   model: () => Promise<LoadResult> | null;
+  cropRef?: RefObject<{ crop: CropRect; detected: boolean } | null>;
 }): LiveState {
-  const { video: videoRef, enabled, intervalMs, reticle, model } = opts;
+  const { video: videoRef, enabled, intervalMs, reticle, model, cropRef } = opts;
   const [state, setState] = useState<LiveState>({ status: 'starting' });
   const modelRef = useRef(model);
 
@@ -81,7 +190,10 @@ export function useLiveScan(opts: {
       const fw = video.videoWidth;
       const fh = video.videoHeight;
       if (!ctx || video.readyState < 2 || fw === 0 || fh === 0 || video.clientWidth === 0) return schedule(150);
-      const crop = coverReticleToSource({ width: video.clientWidth, height: video.clientHeight }, { width: fw, height: fh }, reticle);
+      const tracked = cropRef?.current;
+      const crop = tracked
+        ? clampSquareCrop(tracked.crop, { width: fw, height: fh })
+        : coverReticleToSource({ width: video.clientWidth, height: video.clientHeight }, { width: fw, height: fh }, reticle);
       canvas.width = crop.width;
       canvas.height = crop.height;
       ctx.drawImage(video, crop.x, crop.y, crop.width, crop.height, 0, 0, crop.width, crop.height);
@@ -107,7 +219,7 @@ export function useLiveScan(opts: {
       canvas.height = 0;
       setState({ status: 'starting' });
     };
-  }, [enabled, videoRef, intervalMs, reticle]);
+  }, [enabled, videoRef, intervalMs, reticle, cropRef]);
 
   return enabled ? state : { status: 'off' };
 }

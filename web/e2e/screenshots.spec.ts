@@ -1,7 +1,7 @@
 import { mkdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { devices, expect, test, type Page } from '@playwright/test';
-import { fixture } from './helpers';
+import { fixture, pickSampleFromSettings } from './helpers';
 
 /**
  * Renders the real app states for README/VERIFICATION (`npm run e2e:screenshots`).
@@ -22,12 +22,12 @@ test.describe('screenshots @screenshots', () => {
     // Freeze the scanner for the shot: auto-capture would otherwise fire on this clear scene.
     await page.addInitScript(() => localStorage.setItem('ripecheck.settings.v1', JSON.stringify({ autoCapture: false })));
     await page.goto('./');
-    await expect(page.getByTestId('model-chip')).toHaveText('Model: unavailable');
+    await expect(page.getByTestId('model-chip')).toHaveText('No model');
     await shot(page, '01-start');
 
     await page.goto(`./?mode=${scanMode}`);
-    await expect(page.getByTestId('model-chip')).not.toHaveText(/checking|unavailable/);
-    await page.getByRole('button', { name: 'Start scanning' }).click();
+    await expect(page.getByTestId('model-chip')).not.toHaveText(/Checking|No model/);
+    await page.getByRole('button', { name: 'Scan an avocado' }).click();
     await expect(page.getByTestId('live-chip')).toHaveAttribute('data-top-class', /.+/);
     await page.waitForTimeout(1200);
     await shot(page, '02-scanner', false);
@@ -60,9 +60,9 @@ test.describe('screenshots @screenshots', () => {
     await shot(page, '06-field-test');
   });
 
-  test('phone: sample gallery walkthrough (drawn sample, no model, and simulation)', async ({ page }) => {
+  test('phone: sample walkthrough (drawn sample, no model, and simulation)', async ({ page }) => {
     await page.goto('./');
-    await page.getByRole('button', { name: /^Try sample: Ripe\./ }).click();
+    await pickSampleFromSettings(page, 'Ripe');
     await expect(page.getByTestId('sample-walkthrough')).toBeVisible();
     await page.waitForTimeout(300);
     await shot(page, '12-sample-walkthrough');
@@ -85,7 +85,7 @@ test.describe('screenshots @screenshots', () => {
       navigator.mediaDevices.getUserMedia = () => Promise.reject(new DOMException('Permission denied', 'NotAllowedError'));
     });
     await page.goto('./');
-    await page.getByRole('button', { name: 'Start scanning' }).click();
+    await page.getByRole('button', { name: 'Scan an avocado' }).click();
     await expect(page.getByTestId('camera-unavailable')).toBeVisible();
     await shot(page, '08-camera-denied');
   });
@@ -93,13 +93,13 @@ test.describe('screenshots @screenshots', () => {
   test.describe('desktop', () => {
     test.use({ viewport: { width: 1280, height: 860 }, deviceScaleFactor: 2, isMobile: false, hasTouch: false, userAgent: devices['Desktop Chrome'].userAgent });
 
-    test('desktop start, scanner and result', async ({ page }) => {
+    test('desktop handoff, scanner and result', async ({ page }) => {
       await page.addInitScript(() => localStorage.setItem('ripecheck.settings.v1', JSON.stringify({ autoCapture: false, testerMode: true })));
       await page.goto('./');
-      await expect(page.getByTestId('model-chip')).toHaveText('Model: unavailable');
+      await expect(page.getByTestId('desktop-handoff')).toBeVisible();
       await shot(page, '09-desktop-start');
       await page.goto(`./?mode=${scanMode}`);
-      await page.getByRole('button', { name: 'Start scanning' }).click();
+      await page.getByRole('button', { name: 'Scan an avocado' }).click();
       await expect(page.getByTestId('live-chip')).toHaveAttribute('data-top-class', /.+/);
       await page.waitForTimeout(1200);
       await shot(page, '10-desktop-scanner');
