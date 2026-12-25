@@ -144,15 +144,19 @@ async function main() {
     for (const [i, s] of samples.entries()) {
       await page.getByTestId('file-input').setInputFiles(resolve(datasetRoot, s.image_path!));
       await page.getByTestId('crop-frame').waitFor();
+      const details = page.locator('details.exact-crop');
+      if (!(await details.evaluate((d: HTMLDetailsElement) => d.open))) await details.locator('summary').click();
       if (s.crop_size) {
-        const details = page.locator('details.exact-crop');
-        if (!(await details.evaluate((d: HTMLDetailsElement) => d.open))) await details.locator('summary').click();
         await page.getByTestId('crop-size').fill(s.crop_size);
         await page.getByTestId('crop-x').fill(s.crop_x ?? '0');
         await page.getByTestId('crop-y').fill(s.crop_y ?? '0');
         const name = await page.getByTestId('crop-frame').getAttribute('aria-label');
         const want = `Crop area: ${s.crop_size} pixel square at ${s.crop_x}, ${s.crop_y}`;
         if (name !== want) throw new Error(`${s.sample_id}: crop clamped (${name}); manifest crop must lie inside the oriented image`);
+      } else {
+        // Without an explicit manifest crop, Python evaluates defaultCrop (centred 80% square);
+        // reset any auto-framed upload crop so browser↔Python parity compares identical pixels.
+        await page.getByRole('button', { name: 'Reset crop' }).click();
       }
       await page.getByRole('button', { name: /^Analyse/ }).click();
       const outcome = page.getByTestId('analysis-outcome');
