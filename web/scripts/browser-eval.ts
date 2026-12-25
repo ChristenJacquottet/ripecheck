@@ -127,9 +127,9 @@ async function main() {
   const records: string[] = [];
   const started = Date.now();
   try {
-    // Deterministic harness settings: tester presentation, analyse right after upload, and no
-    // auto-capture (the harness never opens the camera anyway).
-    await page.addInitScript(() => localStorage.setItem('ripecheck.settings.v1', JSON.stringify({ testerMode: true, autoCapture: false, autoAnalyse: true })));
+    // Deterministic harness settings: tester presentation, manual crop step so manifest crops
+    // can be applied before analysis, and no auto-capture (the harness never opens the camera).
+    await page.addInitScript(() => localStorage.setItem('ripecheck.settings.v1', JSON.stringify({ testerMode: true, autoCapture: false, autoAnalyse: false })));
     await page.goto(`${url}?mode=evaluation`);
     const chip = page.getByTestId('model-chip');
     await chip.filter({ hasNotText: 'checking' }).waitFor();
