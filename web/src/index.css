@@ -3,15 +3,16 @@
 
 /*
  * RipeCheck mobile camera instrument theme — Sunlit Market / Skin & Flesh restraint:
- * deep #0B100B camera chrome, warm #F8F7EE / #FEFDF8 paper result sheet, #007A3D Hass green
- * primary CTA, #D7E893 locked reticle brackets, and deep #0B3D22 skin ink.
+ * deep #0B100B camera chrome, #FBF8F0 Warm Paper result sheet, #007A3D Sunlit Green primary CTA,
+ * #C8E66A Lime mark and locked reticle brackets, and deep #0B3D22 skin ink. The brand colours are
+ * the Check-Pit set, shared with landing/app/globals.css.
  */
 @custom-variant dark (@media (prefers-color-scheme: dark));
 
 :root {
   --radius: 0.9rem;
 
-  --background: #f8f7ee;
+  --background: #fbf8f0;
   --foreground: #0b3d22;
   --card: #fefdf8;
   --card-foreground: #0b3d22;
@@ -36,10 +37,10 @@
   /* Camera instrument chrome & fruit anatomy tokens */
   --chrome: #0b100b;
   --chrome-surface: #141d15;
-  --reticle-lock: #d7e893;
+  --reticle-lock: #c8e66a;
   --skin: #0b3d22;
   --skin-dark: #072816;
-  --flesh: #d7e893;
+  --flesh: #c8e66a;
   --flesh-edge: #9fc76d;
   --pit: #5a2e1b;
 
@@ -47,13 +48,13 @@
   --chart-2: #2f6b32;
   --chart-3: #007a3d;
   --chart-4: #5a2e1b;
-  --chart-5: #d7e893;
+  --chart-5: #c8e66a;
 
   --shadow-color: rgb(11 61 34 / 0.08);
 }
 
 @theme inline {
-  --font-sans: 'Antic', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'Geist Variable', ui-sans-serif, system-ui, sans-serif;
   --font-display: 'Fraunces Variable', Georgia, serif;
   --font-mono: ui-monospace, 'JetBrains Mono', monospace;
 

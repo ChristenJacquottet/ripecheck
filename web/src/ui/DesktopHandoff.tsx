@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { Monitor, ShieldCheck, Smartphone } from 'lucide-react';
+import { Monitor, ShieldCheck } from 'lucide-react';
 import { AvocadoMark } from '@/components/brand';
 import { Button } from '@/components/ui/button';
 import type { AppMode } from '../inference/outcome';
@@ -60,7 +60,7 @@ interface Props {
 }
 
 /**
- * Clean, single-screen desktop phone-handoff view on warm crema/skin styling. Points
+ * Single-screen desktop phone-handoff view, headed like the landing page. Points
  * desktop visitors to scan on their phone camera while preserving a 1-click escape hatch.
  */
 export function DesktopHandoff({ onContinue, url }: Props) {
@@ -77,41 +77,39 @@ export function DesktopHandoff({ onContinue, url }: Props) {
   }, [targetUrl]);
 
   return (
-    <div
-      className="flex min-h-dvh flex-col items-center justify-between bg-background px-6 py-8 text-foreground"
-      data-testid="desktop-handoff"
-    >
-      <header className="flex w-full max-w-xl items-center justify-between">
-        <a href="./" className="inline-flex items-center gap-2.5 rounded-lg outline-none focus-visible:ring-[3px] focus-visible:ring-ring">
-          <AvocadoMark className="size-9 shrink-0 text-primary" />
-          <span className="font-display text-xl font-semibold tracking-tight text-foreground">RipeCheck</span>
-        </a>
-        <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1 text-xs font-medium text-muted-foreground">
-          <ShieldCheck className="size-3.5 text-primary" aria-hidden="true" />
-          On-device only
-        </span>
+    <div className="flex min-h-dvh flex-col items-center bg-background text-foreground" data-testid="desktop-handoff">
+      {/* Same Sunlit Green bar and lime mark as the landing page that usually leads here. */}
+      <header className="w-full bg-primary text-primary-foreground">
+        <div className="mx-auto flex h-16 w-full max-w-[1200px] items-center justify-between px-8">
+          <a
+            href="./"
+            className="-ml-1.5 inline-flex min-h-11 items-center gap-1.5 rounded-lg outline-none focus-visible:ring-[3px] focus-visible:ring-reticle-lock"
+          >
+            <AvocadoMark className="size-9 shrink-0 text-reticle-lock" />
+            <span className="font-display text-[1.375rem] font-semibold leading-none tracking-tight">RipeCheck</span>
+          </a>
+          <span className="inline-flex items-center gap-1.5 text-sm font-medium">
+            <ShieldCheck className="size-4 text-reticle-lock" aria-hidden="true" />
+            On-device only
+          </span>
+        </div>
       </header>
 
-      <main className="my-8 w-full max-w-md">
+      <main className="flex w-full max-w-md flex-1 flex-col justify-center py-8">
         <section
           aria-labelledby="handoff-title"
-          className="flex flex-col items-center gap-6 rounded-3xl border border-border bg-card p-8 text-center shadow-soft"
+          className="flex flex-col items-center gap-6 rounded-3xl border border-border bg-card p-8 text-center"
         >
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-secondary px-3 py-1 text-xs font-semibold text-secondary-foreground">
-            <Smartphone className="size-3.5 text-primary" aria-hidden="true" />
-            Phone camera experience
-          </span>
-
           <div className="space-y-2.5">
             <h1 id="handoff-title" className="font-display text-3xl font-semibold leading-tight text-foreground">
               RipeCheck is built for your phone camera.
             </h1>
-            <p className="text-sm leading-relaxed text-muted-foreground">
-              Point your phone at the code below to open the scanner directly. Everything runs in your browser — no photo is ever uploaded.
+            <p className="text-base leading-relaxed text-muted-foreground">
+              Point your phone at the code below to open the scanner directly. Everything runs in your browser, and no photo is ever uploaded.
             </p>
           </div>
 
-          <div className="flex flex-col items-center gap-2.5 rounded-2xl border border-border bg-white p-4 shadow-xs">
+          <div className="flex flex-col items-center gap-2.5 rounded-2xl border border-border bg-white p-4">
             <svg
               role="img"
               aria-label={`QR code for ${targetUrl}`}
@@ -126,7 +124,7 @@ export function DesktopHandoff({ onContinue, url }: Props) {
               <rect width={qr.viewSize} height={qr.viewSize} fill="#ffffff" />
               <path d={qr.path} fill="#0b3d22" />
             </svg>
-            <span className="font-mono text-xs text-muted-foreground">{displayHost}</span>
+            <span className="text-sm text-muted-foreground">{displayHost}</span>
           </div>
 
           <Button
@@ -143,7 +141,7 @@ export function DesktopHandoff({ onContinue, url }: Props) {
         </section>
       </main>
 
-      <footer className="text-center text-xs text-muted-foreground">
+      <footer className="px-8 pb-8 text-center text-sm text-muted-foreground">
         Research prototype — not a food-quality or safety tool. Pixels stay on your device.
       </footer>
     </div>

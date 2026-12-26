@@ -14,7 +14,7 @@ Prioritized next steps for moving from prototype to a real, field-tested product
 - [ ] Auto-crop detected avocados and reject non-avocado frames cleanly before running ripeness staging.
 
 ## 3. Classic Logo & Brand Identity
-- [x] Design an iconic, timeless geometric RipeCheck logo (`03 Check-Pit`, `references/logo/03-check-pit.svg`) and wire it into `ios/` (`AppIcon-1024.png`), `web/` (`brand.tsx`, `favicon.svg`, PWA icons), and `landing/` (`ui.tsx`, `app/icon.svg`).
+- [x] Design an iconic, timeless geometric RipeCheck logo (`03 Check-Pit`, `references/logo/03-check-pit.svg`) and wire it into `ios/` (`AppIcon-1024.png`), `web/` (`brand.tsx`, `favicon.svg`, PWA icons), and `landing/` (`mark.tsx`, `app/icon.svg`).
 
 ## 4. Mobile-First Web Scanner & Landing Redesign
 - [x] Simplify `web/` (`ripecheck-ashy.vercel.app`) into a ruthless, to-the-point mobile camera experience (desktop visitors get a clean phone-handoff QR instead).
