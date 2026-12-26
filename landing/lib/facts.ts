@@ -176,8 +176,11 @@ function resolveCaseStudyUrl(): string | null {
 
 export const CASE_STUDY_URL: string | null = resolveCaseStudyUrl();
 
-/** Mandatory caption on every editorial avocado photo on the site. */
-export const EDITORIAL_LABEL = "Editorial studio visual, not a phone test photo";
+/**
+ * Mandatory caption beside every placeholder avocado image. They are renders, so the label says
+ * so outright. Retire it only when real photographs replace them (docs/UI_AUDIT.md, P2).
+ */
+export const EDITORIAL_LABEL = "Editorial studio render, not a real photo";
 
 export type StageId = "firm" | "breaking" | "ripe" | "overripe";
 
@@ -186,8 +189,8 @@ export interface StageGuideItem {
   readonly name: string;
   readonly image: string;
   readonly imageAlt: string;
-  readonly dot: string;
-  readonly tint: string;
+  /** Skin colour of this stage's render; the four together colour the ripeness slider. */
+  readonly skin: string;
   readonly tip: string;
   readonly looksAt: string;
   readonly sampleUrl: string;
@@ -206,9 +209,8 @@ export const STAGE_GUIDE: readonly StageGuideItem[] = [
     id: "firm",
     name: "Firm",
     image: "/editorial/stage-firm.jpg",
-    imageAlt: "Bright emerald-green unripe Hass avocado on a cream studio background.",
-    dot: "#3F9B3A",
-    tint: "#E5F5C9",
+    imageAlt: "Studio render of a bright emerald-green unripe Hass avocado on a cream studio background.",
+    skin: "#3F9B3A",
     tip: "Leave firm ones on the counter for a few days.",
     looksAt: "Bright, even green skin inside the square.",
     sampleUrl: sampleUrl("firm"),
@@ -217,9 +219,8 @@ export const STAGE_GUIDE: readonly StageGuideItem[] = [
     id: "breaking",
     name: "Breaking",
     image: "/editorial/stage-breaking.jpg",
-    imageAlt: "Forest-green Hass avocado starting to darken, on a cream studio background.",
-    dot: "#2F6B32",
-    tint: "#F3F0C2",
+    imageAlt: "Studio render of a forest-green Hass avocado starting to darken, on a cream studio background.",
+    skin: "#2F6B32",
     tip: "Turning colour? Check it again tomorrow.",
     looksAt: "Where green gives way to darker skin.",
     sampleUrl: sampleUrl("breaking"),
@@ -228,9 +229,8 @@ export const STAGE_GUIDE: readonly StageGuideItem[] = [
     id: "ripe",
     name: "Ripe",
     image: "/editorial/stage-ripe.jpg",
-    imageAlt: "Dark greenish-black ripe Hass avocado on a cream studio background.",
-    dot: "#24301F",
-    tint: "#FFF1B0",
+    imageAlt: "Studio render of a dark greenish-black ripe Hass avocado on a cream studio background.",
+    skin: "#24301F",
     tip: "A slight give near the stem usually means ready.",
     looksAt: "Deep, even skin colour inside the square.",
     sampleUrl: sampleUrl("ripe"),
@@ -239,9 +239,8 @@ export const STAGE_GUIDE: readonly StageGuideItem[] = [
     id: "overripe",
     name: "Overripe",
     image: "/editorial/stage-overripe.jpg",
-    imageAlt: "Deep matte overripe Hass avocado with a soft dimple, on a cream studio background.",
-    dot: "#1C1418",
-    tint: "#F7E3D6",
+    imageAlt: "Studio render of a deep matte overripe Hass avocado with a soft dimple, on a cream studio background.",
+    skin: "#1C1418",
     tip: "Very soft? Cut it open and trust your eyes and nose.",
     looksAt: "Very dark skin and dull, sunken patches.",
     sampleUrl: sampleUrl("overripe"),
@@ -289,7 +288,7 @@ export const BRAND = {
   } satisfies Fact,
   datasetCredit: {
     value:
-      "Dataset: Xavier, Rodrigues and Silva (2024), 'Hass' Avocado Ripening Photographic Dataset, CC BY 4.0.",
+      "Dataset: Xavier, Rodrigues and Silva (2024), 'Hass' Avocado Ripening Photographic Dataset, CC\u00a0BY\u00a04.0.",
     label: "Third-party training data attribution",
     status: "VERIFIED",
     source: "README.md:200",
@@ -333,36 +332,25 @@ export const PLATFORMS = {
   },
 } as const;
 
-export const HERO_EVIDENCE_STRIP: readonly Fact[] = [
-  {
-    value: "0.784 → 0.323",
-    label: "simple model under store-like light",
-    status: "VERIFIED",
-    source: "README.md:58",
-    caveat: "Synthetic perturbation on studio photos, not phone evidence.",
-  },
-  {
-    value: "1.000",
-    label: "browser ↔ Python agreement on 5,192 photos",
-    status: "VERIFIED",
-    source: "README.md:92",
-    caveat: "Run 2026-11-04 on the main-thread path; worker path covered by bit-identical tensor tests.",
-  },
-  {
-    value: "connect-src 'self'",
-    label: "pixels cannot leave the page",
-    status: "VERIFIED",
-    source: "web/vite.config.ts:38",
-    caveat: "Enforced by the web scanner production build, including its blob: inference worker.",
-  },
-] as const;
-
 export const HERO_PHONE_CAPTION: Fact = {
-  value: "App UI redrawn over a drawn sample. Not a photo, not a result.",
+  value: "The web scanner’s camera screen, redrawn for this page. The avocado photo is AI-generated.",
   label: "Hero phone provenance caption",
   status: "VERIFIED",
-  source: "web/src/samples/procedural.ts",
+  source: "web/src/ui/CameraView.tsx",
 };
+
+/**
+ * The web scanner's camera screen for the hero phone. The wording is copied from CameraView.tsx.
+ * `frame` is where the real scanner put its brackets when shown this picture as its camera feed
+ * (percent of the camera area, 393 x 852 phone).
+ */
+export const CAMERA_SCREEN = {
+  photo: "/editorial/hero-camera.jpg",
+  status: "No model · framed",
+  chip: "No validated model — capture still works",
+  frame: { left: 6.8, top: 26.6, width: 86.3, height: 46.8 },
+  source: "web/src/ui/CameraView.tsx",
+} as const;
 
 export interface LightingRow {
   readonly id: string;
@@ -466,6 +454,10 @@ export const LIGHTING_META = {
 
 export interface GateCriterion {
   readonly criterion: string;
+  /** The same criterion in shopper's language, for the home page. */
+  readonly plain: string;
+  /** Failed criteria only: what is missing, in one plain sentence. */
+  readonly gap?: string;
   readonly result: string;
   readonly gate: string;
   readonly pass: boolean;
@@ -473,62 +465,18 @@ export interface GateCriterion {
   readonly source: string;
 }
 
-/** 5 headline criteria rendered on the landing page receipt. */
-const GATE_HEADLINE_CRITERIA: readonly GateCriterion[] = [
-  {
-    criterion: "Strict macro recall, lower CI bound",
-    result: "0.687",
-    gate: "≥ 0.70",
-    pass: false,
-    status: "VERIFIED",
-    source: "README.md:68",
-  },
-  {
-    criterion: "Calibration error (ECE)",
-    result: "0.089",
-    gate: "≤ 0.08",
-    pass: false,
-    status: "VERIFIED",
-    source: "README.md:69",
-  },
-  {
-    criterion: "Improvement over the colour baseline",
-    result: "−0.015 (−0.030 to 0.000)",
-    gate: "lower bound > 0",
-    pass: false,
-    status: "VERIFIED",
-    source: "README.md:70",
-  },
-  {
-    criterion: "Severe errors (2+ stages off)",
-    result: "0.000",
-    gate: "≤ 0.05",
-    pass: true,
-    status: "VERIFIED",
-    source: "README.md:71",
-  },
-  {
-    criterion: "Browser ↔ Python agreement",
-    result: "1.000",
-    gate: "≥ 0.99",
-    pass: true,
-    status: "VERIFIED",
-    source: "README.md:72",
-  },
-];
-
 /** Full 10-criterion release gate array mirrored from docs/reports/2026-11-04-hass-v1-evaluation.json. */
 const GATE_ALL_CRITERIA: readonly GateCriterion[] = [
-  { criterion: "Real (non-synthetic) data", result: "true", gate: "true", pass: true, status: "VERIFIED", source: "hass-v1-evaluation.json:188" },
-  { criterion: "Min test fruits per class", result: "176", gate: "≥ 30", pass: true, status: "VERIFIED", source: "hass-v1-evaluation.json:194" },
-  { criterion: "Strict macro recall, CI95 low", result: "0.687", gate: "≥ 0.70", pass: false, status: "VERIFIED", source: "hass-v1-evaluation.json:200" },
-  { criterion: "Calibration error (ECE, covered)", result: "0.089", gate: "≤ 0.08", pass: false, status: "VERIFIED", source: "hass-v1-evaluation.json:206" },
-  { criterion: "Coverage (answered vs Hard to tell)", result: "0.906", gate: "≥ 0.60", pass: true, status: "VERIFIED", source: "hass-v1-evaluation.json:212" },
-  { criterion: "Severe errors (2+ stages off)", result: "0.000", gate: "≤ 0.05", pass: true, status: "VERIFIED", source: "hass-v1-evaluation.json:218" },
-  { criterion: "Browser ↔ Python argmax agreement", result: "1.000", gate: "≥ 0.99", pass: true, status: "VERIFIED", source: "hass-v1-evaluation.json:224" },
-  { criterion: "Browser ↔ Python max |Δp|", result: "1.6e-5", gate: "≤ 0.02", pass: true, status: "VERIFIED", source: "hass-v1-evaluation.json:230" },
-  { criterion: "Δ strict macro recall vs colour baseline (CI95 low)", result: "−0.030", gate: "> 0.0", pass: false, status: "VERIFIED", source: "hass-v1-evaluation.json:236" },
-  { criterion: "Test has an unseen capture session", result: "Tam", gate: "≥ 1", pass: true, status: "VERIFIED", source: "hass-v1-evaluation.json:242" },
+  { criterion: "Real (non-synthetic) data", plain: "Tested on real photos", result: "true", gate: "true", pass: true, status: "VERIFIED", source: "hass-v1-evaluation.json:188" },
+  { criterion: "Min test fruits per class", plain: "Enough fruit in every stage", result: "176", gate: "≥ 30", pass: true, status: "VERIFIED", source: "hass-v1-evaluation.json:194" },
+  { criterion: "Strict macro recall, CI95 low", plain: "Being right often enough", gap: "Counted cautiously, it gets 68.7% right across the four stages. It needs 70%.", result: "0.687", gate: "≥ 0.70", pass: false, status: "VERIFIED", source: "hass-v1-evaluation.json:200" },
+  { criterion: "Calibration error (ECE, covered)", plain: "Knowing how sure to be", gap: "Its confidence is off by 8.9 points on average. The most we allow is 8.", result: "0.089", gate: "≤ 0.08", pass: false, status: "VERIFIED", source: "hass-v1-evaluation.json:206" },
+  { criterion: "Coverage (answered vs Hard to tell)", plain: "Answers most of the time", result: "0.906", gate: "≥ 0.60", pass: true, status: "VERIFIED", source: "hass-v1-evaluation.json:212" },
+  { criterion: "Severe errors (2+ stages off)", plain: "Rarely two stages off", result: "0.000", gate: "≤ 0.05", pass: true, status: "VERIFIED", source: "hass-v1-evaluation.json:218" },
+  { criterion: "Browser ↔ Python argmax agreement", plain: "Browser gives the lab’s answer", result: "1.000", gate: "≥ 0.99", pass: true, status: "VERIFIED", source: "hass-v1-evaluation.json:224" },
+  { criterion: "Browser ↔ Python max |Δp|", plain: "And the lab’s confidence", result: "1.6e-5", gate: "≤ 0.02", pass: true, status: "VERIFIED", source: "hass-v1-evaluation.json:230" },
+  { criterion: "Δ strict macro recall vs colour baseline (CI95 low)", plain: "Beating a simple colour check", gap: "A much simpler check, based on colour alone, scored slightly higher.", result: "−0.030", gate: "> 0.0", pass: false, status: "VERIFIED", source: "hass-v1-evaluation.json:236" },
+  { criterion: "Test has an unseen capture session", plain: "Tested on an unseen photo session", result: "Tam", gate: "≥ 1", pass: true, status: "VERIFIED", source: "hass-v1-evaluation.json:242" },
 ];
 
 const GATE_TOTAL_COUNT = GATE_ALL_CRITERIA.length;
@@ -536,21 +484,16 @@ const GATE_FAILED_COUNT = GATE_ALL_CRITERIA.filter((item) => !item.pass).length;
 const GATE_PASSED_COUNT = GATE_ALL_CRITERIA.filter((item) => item.pass).length;
 
 export const GATE = {
-  heading: "No model ships. Here is the receipt.",
   modelName: "hass-v1 · EfficientNet-B0",
-  badge: "GATE: FAIL",
   totalCount: GATE_TOTAL_COUNT,
   failedCount: GATE_FAILED_COUNT,
   passedCount: GATE_PASSED_COUNT,
   thresholdsAreProposals: true,
-  navPill: `Model: unavailable · ${GATE_FAILED_COUNT} of ${GATE_TOTAL_COUNT} criteria failed`,
-  headlineCaption: `${GATE_HEADLINE_CRITERIA.length} headline criteria shown; ${GATE_FAILED_COUNT} of ${GATE_TOTAL_COUNT} full gate criteria failed`,
   date: "2026-11-04",
   shaShort: "dc10c00d…63bb",
   cohortNote: "Tested once, on 5,192 held-out studio photos of 201 fruit.",
   status: "VERIFIED" as const,
   source: "README.md:64-74, docs/reports/2026-11-04-hass-v1-evaluation.json",
-  criteria: GATE_HEADLINE_CRITERIA,
   /** Full 10-criterion release gate record for /evidence#gate. */
   allCriteria: GATE_ALL_CRITERIA,
   ledger: [
@@ -618,27 +561,21 @@ export const CHECKED_BENTO = {
 
 export const HOW_IT_WORKS = [
   {
-    number: "01",
-    kicker: "Frame it",
-    title: "Line it up.",
-    body: "Fit the avocado inside the square guide. Only the pixels inside the square are looked at, right on your phone.",
+    title: "Line it up",
+    body: "Fit the avocado inside the square. Only the pixels inside it are looked at, right on your phone.",
     status: "VERIFIED" as const,
     source: "web/src/ui/CameraView.tsx, web/src/capture/",
   },
   {
-    number: "02",
-    kicker: "Quick photo check",
-    title: "Too dark? Retake.",
-    body: "Dark, glary or blurry photos get a friendly nudge to try again, before anything else happens.",
-    hint: "Too dark — find more light",
+    title: "Too dark? Retake",
+    body: "Dark, glary or blurry photos get a nudge to try again, before anything else happens.",
+    hints: ["Too dark — find more light", "Too bright — avoid glare", "Hold still"],
     status: "VERIFIED" as const,
     source: "web/src/capture/quality.ts",
   },
   {
-    number: "03",
-    kicker: "An honest answer",
-    title: "Never a made-up class.",
-    body: "A labelled estimate, 'Hard to tell', or 'No ripeness model yet'. Today, it is always the last one.",
+    title: "Never a made-\u2060up answer", // word joiner: never break inside "made-up"
+    body: "You get a labelled estimate, “Hard to tell”, or “No ripeness model yet”. Today it is always the last one.",
     status: "VERIFIED" as const,
     source: "web/src/ui/ShopperResult.tsx, web/src/inference/plain.ts",
   },
@@ -655,13 +592,13 @@ export interface FaqItem {
 export const FAQ_ITEMS: readonly FaqItem[] = [
   {
     q: "Will it tell me if my avocado is ripe?",
-    a: "Not yet. No ripeness model has passed our release gate, so the scanner ends in 'No ripeness model yet' instead of guessing. You can still try the real camera, crop and photo check today, or run one of the built-in drawn samples.",
+    a: "Not yet. No ripeness model has passed our tests, so the scanner ends in “No ripeness model yet” instead of guessing. You can still try the real camera, crop and photo check today, or run one of the built-in drawn samples.",
     status: "VERIFIED",
     source: "README.md:7, 28, 42-46",
   },
   {
     q: "Where do my photos go?",
-    a: "Nowhere. The camera, crop, photo check and model all run in your browser. The web scanner's security policy (connect-src 'self') stops the page from sending a pixel to anyone else.",
+    a: "Nowhere. The camera, crop, photo check and model all run in your browser. The web scanner’s security policy (connect-src 'self') stops the page from sending a pixel to anyone else.",
     status: "VERIFIED",
     source: "README.md:78-83, web/vite.config.ts:32-43",
   },
@@ -672,7 +609,7 @@ export const FAQ_ITEMS: readonly FaqItem[] = [
     source: "ios/README.md; web app live at ripecheck-ashy.vercel.app",
   },
   {
-    q: "Why won't it just guess?",
+    q: "Why won’t it just guess?",
     a: "Our best model so far was trained and tested on studio photos, and it did not pass the release gate. No phone photos have been scored yet. A camera that guesses anyway would be easy to build and hard to trust, so RipeCheck tells you plainly instead.",
     status: "VERIFIED",
     source: "README.md:29-30, 64-74",

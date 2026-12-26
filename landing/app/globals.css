@@ -1,91 +1,55 @@
 @import "tailwindcss";
-@import "tw-animate-css";
-@import "shadcn/tailwind.css";
 
-/* Sunlit Market tokens mapped to shadcn semantic variables and brand utilities. */
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --color-card: var(--card);
-  --color-card-foreground: var(--card-foreground);
-  --color-popover: var(--popover);
-  --color-popover-foreground: var(--popover-foreground);
-  --color-primary: var(--primary);
-  --color-primary-foreground: var(--primary-foreground);
-  --color-secondary: var(--secondary);
-  --color-secondary-foreground: var(--secondary-foreground);
-  --color-muted: var(--muted);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-accent: var(--accent);
-  --color-accent-foreground: var(--accent-foreground);
-  --color-destructive: var(--destructive);
-  --color-border: var(--border);
-  --color-input: var(--input);
-  --color-ring: var(--ring);
-
-  --font-display: var(--font-bricolage), "Segoe UI Black", "Arial Black", system-ui, sans-serif;
-  --font-sans: var(--font-outfit), "Segoe UI", system-ui, -apple-system, sans-serif;
-  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
-
-  --radius-sm: calc(var(--radius) * 0.5);
-  --radius-md: calc(var(--radius) * 0.75);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) * 1.4);
-}
-
+/*
+ * RipeCheck landing tokens. The page opens and closes on Sunlit Green, reading happens on warm
+ * paper, and the avocado glow (green at the skin, yellow in the middle) lights "How it checks".
+ * Black chrome appears only where a camera is looking.
+ */
 @theme {
-  /* Sunlit Market palette (WCAG-AA pairings noted per token). */
-  --color-crema: #fffbea; /* page canvas; skin ink on top */
-  --color-paper: #fffdf5; /* studio sticker surface the editorial photos sit on */
-  --color-sun: #fff27a; /* highlight fills; skin ink on top */
-  --color-lime: #c8e66a; /* chips and kickers; skin ink on top */
-  --color-leaf: #7cc576; /* gradient ends and dots; skin ink on top */
-  --color-zing: #c6f432; /* marks on the dark band */
-  --color-market: #007a3d; /* primary pills; white or crema text */
-  --color-skin: #0b3d22; /* body ink, outlines, hard shadows, the single dark band */
-  --color-skin-2: #0e4a2a; /* raised card on the dark band */
-  --color-chili: #ff7a50; /* hover wipe on pills; skin text on top */
-  --color-dragonfruit: #d62f62; /* research preview sticker; white text */
-  --color-moss: #3e5c46; /* secondary text on light surfaces */
-  --color-pit: #5a2e1b; /* stems and pits */
-  --color-mint: #dde8d8; /* body copy on the dark band */
-  --color-fail: #b3204f; /* failed gate criteria on light surfaces (AA on crema and white) */
+  /* Check-Pit brand colours (references/logo/03-check-pit.svg). */
+  --color-market: #007a3d; /* Sunlit Green: header, hero, close, primary buttons on paper */
+  --color-market-press: #006834; /* same pressed/hover value as the web scanner's button */
+  --color-lime: #c8e66a; /* the mark, the cut edge, primary buttons on green. Never text on paper */
+  --color-skin: #0b3d22; /* Deep Skin: ink, and the release-gate band */
+  --color-paper: #fbf8f0; /* Warm Paper: page canvas */
 
-  --shadow-sticker: 4px 4px 0 #0b3d22;
-  --shadow-sticker-up: 6px 6px 0 #0b3d22;
-  --shadow-sticker-sm: 3px 3px 0 #0b3d22;
-  --ease-spring: cubic-bezier(0.3, 1, 0.8, 1);
-  --ease-spring-out: cubic-bezier(0.19, 1, 0.22, 1);
+  /* The glow and its accents. Skin ink goes on top of all three. */
+  --color-leaf: #7cc576;
+  --color-sun: #fff27a;
+  --color-chili: #ff7a50; /* the scanner asking for a better photo */
+
+  /* Supporting surfaces. */
+  --color-card: #fffdf8;
+  --color-well: #f1eee2;
+  --color-rule: #dddac9;
+  --color-moss: #445f4b; /* secondary text on paper, 6.6:1 */
+  --color-mint: #d5e3cf; /* secondary text on Deep Skin, 9:1 */
+  --color-fail: #b3261e; /* always paired with the word */
+
+  /* The scanner's camera chrome (web/src/index.css). */
+  --color-chrome: #0b100b;
+  --color-chrome-raised: #141d15;
+
+  --font-display: var(--font-fraunces), Georgia, serif;
+  --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 }
 
 :root {
-  --background: #fffbea;
-  --foreground: #0b3d22;
-  --card: #ffffff;
-  --card-foreground: #0b3d22;
-  --popover: #ffffff;
-  --popover-foreground: #0b3d22;
-  --primary: #007a3d;
-  --primary-foreground: #ffffff;
-  --secondary: #fff27a;
-  --secondary-foreground: #0b3d22;
-  --muted: #fffdf5;
-  --muted-foreground: #3e5c46;
-  --accent: #c8e66a;
-  --accent-foreground: #0b3d22;
-  --destructive: #b3261e;
-  --border: #0b3d22;
-  --input: #0b3d22;
-  --ring: #d62f62;
-  --radius: 1.25rem;
-
   /* Height of the diagonal cut between sections. */
-  --slant: 4vw;
-  /* Let stacked React Bits blocks take their natural height. */
-  --rb-section-min-h: 0px;
+  --slant: 2.5vw;
+  /* Vertical padding of a one-window section, from a small laptop to a desktop. */
+  --fit-pad: clamp(1.5rem, 4.5svh, 4.5rem);
 }
 
-@media (max-width: 620px) {
+/* Laptop windows by height, for the hero phone: 13-inch, 14-inch, then larger. */
+@custom-variant tall-0 (@media (min-height: 43.5rem));
+@custom-variant tall-1 (@media (min-height: 47rem));
+@custom-variant tall-2 (@media (min-height: 51rem));
+@custom-variant tall-3 (@media (min-height: 56rem));
+/* Room to hold a whole section still while it plays. */
+@custom-variant pin (@media (min-width: 64rem) and (min-height: 38rem));
+@media (max-width: 640px) {
   :root {
     --slant: 7vw;
   }
@@ -93,12 +57,42 @@
 
 @layer base {
   html {
-    background: var(--color-crema);
+    background: var(--color-paper);
     color-scheme: light;
     scroll-behavior: smooth;
-    scroll-padding-top: 6rem;
+    scroll-padding-top: 4rem;
     -webkit-text-size-adjust: 100%;
     overflow-x: clip;
+  }
+
+  body {
+    --focus: var(--color-market);
+    overflow-x: clip;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    font-weight: 600;
+    letter-spacing: -0.025em;
+    line-height: 1.04;
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  ::selection {
+    background: var(--color-lime);
+    color: var(--color-skin);
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 3px;
+    border-radius: 6px;
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -106,256 +100,233 @@
       scroll-behavior: auto;
     }
   }
-
-  body {
-    background: var(--color-crema);
-    color: var(--color-skin);
-    font-family: var(--font-sans);
-    overflow-x: clip;
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
-    text-rendering: optimizeLegibility;
-  }
-
-  h1,
-  h2,
-  h3 {
-    font-family: var(--font-display);
-    font-weight: 800;
-    letter-spacing: -0.025em;
-    line-height: 1.02;
-  }
-
-  ::selection {
-    background: var(--color-sun);
-    color: var(--color-skin);
-  }
-
-  :focus-visible {
-    outline: 3px solid var(--color-dragonfruit);
-    outline-offset: 3px;
-    border-radius: 8px;
-  }
 }
 
-/* ---------- shared Sunlit Market pieces ---------- */
 @layer components {
-  .pill {
-    position: relative;
-    isolation: isolate;
-    overflow: hidden;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.6rem;
-    min-height: 3.5rem;
-    padding: 0 1.75rem;
-    border-radius: 999px;
-    border: 2px solid var(--color-skin);
-    background: var(--color-market);
-    color: #fff;
-    font: 700 1.0625rem/1 var(--font-sans);
-    text-decoration: none;
-    white-space: nowrap;
-    box-shadow: var(--shadow-sticker);
-    cursor: pointer;
-    transition:
-      color 0.3s ease-out,
-      transform 0.3s var(--ease-spring),
-      box-shadow 0.3s ease-out;
-  }
-  /* Chili wipe: a 30deg skewed panel slides in on hover and turns the label skin-green. */
-  .pill::before {
-    content: "";
-    position: absolute;
-    z-index: -1;
-    inset: -2px -30%;
-    background: var(--color-chili);
-    transform: translateX(-115%) skewX(-30deg);
-    transition: transform 0.3s ease-out;
-  }
-  .pill:hover,
-  .pill:focus-visible {
-    color: var(--color-skin);
-    transform: translate(-2px, -2px);
-    box-shadow: var(--shadow-sticker-up);
-  }
-  .pill:hover::before,
-  .pill:focus-visible::before {
-    transform: translateX(0) skewX(-30deg);
-  }
-  .pill:active {
-    transform: translate(2px, 2px) scale(0.97);
-    box-shadow: 1px 1px 0 var(--color-skin);
-  }
-  .pill .arrow {
-    transition: transform 0.3s var(--ease-spring);
-  }
-  .pill:hover .arrow {
-    transform: translateX(4px);
-  }
-  .pill-ghost {
-    background: #fff;
-    color: var(--color-skin);
-  }
-  .pill-sm {
-    min-height: 2.75rem;
-    padding: 0 1.1rem;
-    font-size: 0.9375rem;
-  }
-  .pill-zing {
-    background: var(--color-zing);
-    color: var(--color-skin);
+  /* Green and dark surfaces swap the focus ring to lime so it stays visible. */
+  .on-skin {
+    --focus: var(--color-lime);
   }
 
-  .sticker {
-    background: #fff;
-    border: 2px solid var(--color-skin);
-    border-radius: 20px;
-    box-shadow: var(--shadow-sticker);
-  }
-
-  .eyebrow {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
-    font-weight: 700;
-    font-size: 0.9375rem;
-    background: #fff;
-    border: 2px solid var(--color-skin);
+  .skip-link {
+    position: fixed;
+    top: 0.5rem;
+    left: 0.5rem;
+    z-index: 100;
+    padding: 0.75rem 1rem;
     border-radius: 999px;
-    padding: 0.375rem 0.875rem;
-    box-shadow: var(--shadow-sticker-sm);
-    transform: rotate(-2deg);
-  }
-
-  .micro {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.35rem;
-    font: 600 0.7rem/1.2 var(--font-sans);
+    background: var(--color-lime);
     color: var(--color-skin);
-    background: rgb(255 255 255 / 0.92);
-    border: 1.5px solid var(--color-skin);
-    border-radius: 999px;
-    padding: 0.25rem 0.55rem;
-  }
-  .micro::before {
-    content: "";
-    flex: none;
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    background: var(--color-leaf);
-    border: 1.5px solid var(--color-skin);
-  }
-
-  .chip-dashed {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
-    border: 2px dashed var(--color-skin);
-    border-radius: 999px;
-    padding: 0.45rem 0.875rem;
     font-weight: 600;
-    font-size: 0.9375rem;
-    background: rgb(255 251 234 / 0.75);
+    transform: translateY(-200%);
+  }
+  .skip-link:focus {
+    transform: none;
   }
 
-  /* Diagonal section edges, alternating direction. */
+  /* The avocado glow. The solid colour underneath is its darkest point, for contrast checks. */
+  .glow {
+    background: #7cc576
+      linear-gradient(
+        90deg,
+        #7cc576 0%,
+        #a5d377 13%,
+        #d8e579 26%,
+        #f8ef7a 38%,
+        #fff27a 50%,
+        #f8ef7a 62%,
+        #d8e579 74%,
+        #a5d377 87%,
+        #7cc576 100%
+      );
+  }
+
+  /* Diagonal cuts: each section slides up over the end of the one before it. */
+  .slant-l,
+  .slant-r {
+    position: relative;
+    margin-top: calc(var(--slant) * -1);
+  }
   .slant-l {
     clip-path: polygon(0 var(--slant), 100% 0, 100% 100%, 0 100%);
-    margin-top: calc(var(--slant) * -1);
   }
   .slant-r {
     clip-path: polygon(0 0, 100% var(--slant), 100% 100%, 0 100%);
-    margin-top: calc(var(--slant) * -1);
   }
 
-  .hl-white {
-    background: linear-gradient(transparent 58%, #fff 58%, #fff 92%, transparent 92%);
+  /* On a laptop, a section fills the window under the header and never needs more than that. */
+  @media (min-width: 64rem) {
+    .fit {
+      display: grid;
+      align-content: center;
+      min-height: min(calc(100svh - 4rem), 54rem);
+      padding-block: var(--fit-pad);
+    }
+  }
+
+  .sticker {
+    border: 2px solid var(--color-skin);
+    border-radius: 1.25rem;
+    background: var(--color-card);
+    box-shadow: 5px 5px 0 var(--color-skin);
+  }
+
+  /* Marker pen behind the words that matter. */
+  .marker {
+    background: linear-gradient(transparent 60%, var(--color-lime) 60%, var(--color-lime) 94%, transparent 94%);
     -webkit-box-decoration-break: clone;
     box-decoration-break: clone;
   }
-  .hl-lime {
-    background: linear-gradient(transparent 62%, var(--color-lime) 62%, var(--color-lime) 94%, transparent 94%);
-    -webkit-box-decoration-break: clone;
-    box-decoration-break: clone;
-  }
 
-  /* Squish-on-tap for tactile sticker cards. */
-  .squish {
-    transition: transform 0.2s var(--ease-spring);
+  /* One button everywhere: it lifts on hover and presses flat. Lime on green, green elsewhere. */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 3.5rem;
+    padding: 0 1.75rem;
+    border: 2px solid var(--color-skin);
+    border-radius: 999px;
+    background: var(--color-market);
+    color: var(--color-paper);
+    font-size: 1.0625rem;
+    font-weight: 600;
+    line-height: 1.1;
+    text-align: center;
+    box-shadow: 4px 4px 0 var(--color-skin);
+    transition:
+      background-color 0.15s ease-out,
+      transform 0.15s ease-out,
+      box-shadow 0.15s ease-out;
   }
-  .squish:active {
-    transform: scale(0.96);
+  .btn:hover {
+    background: var(--color-market-press);
+    transform: translate(-2px, -2px);
+    box-shadow: 6px 6px 0 var(--color-skin);
   }
-  .fan-squish li:active > [aria-hidden="true"] {
-    transform: scale(0.97);
+  .btn:active {
+    transform: translate(3px, 3px);
+    box-shadow: 1px 1px 0 var(--color-skin);
   }
-  /* The whole fanned deck is one link, so its caption pill mirrors the link's hover and focus. */
-  .fan-squish li:hover .pill,
-  .fan-squish li:focus-within .pill {
+  .btn:focus-visible {
+    border-radius: 999px;
+  }
+  .btn-lime {
+    background: var(--color-lime);
     color: var(--color-skin);
   }
-  .fan-squish li:hover .pill::before,
-  .fan-squish li:focus-within .pill::before {
-    transform: translateX(0) skewX(-30deg);
+  .btn-lime:hover {
+    background: #d6ef86;
   }
-  .fan-squish li > [aria-hidden="true"] {
-    transition:
-      opacity 0.5s cubic-bezier(0.22, 1, 0.36, 1),
-      filter 0.5s cubic-bezier(0.22, 1, 0.36, 1),
-      transform 0.2s var(--ease-spring);
+  .btn-sm {
+    min-height: 2.75rem;
+    padding: 0 1.125rem;
+    font-size: 0.9375rem;
+    box-shadow: 2px 2px 0 var(--color-skin);
+  }
+  .btn-sm:hover {
+    transform: translate(-1px, -1px);
+    box-shadow: 3px 3px 0 var(--color-skin);
+  }
+
+  /* Text links always carry an underline; the underline firms up on hover. */
+  .link {
+    font-weight: 500;
+    text-decoration: underline;
+    text-decoration-thickness: 1.5px;
+    text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
+    text-underline-offset: 0.25em;
+    transition: text-decoration-color 0.15s ease-out;
+  }
+  .link:hover {
+    text-decoration-color: currentColor;
+  }
+
+  /* Studio images have a near-white ground. Lift it to white, multiply onto the paper and
+     feather the edge, so the fruit sits on the page instead of in a tile. */
+  .on-paper {
+    isolation: isolate;
+    mix-blend-mode: multiply;
+    filter: brightness(1.09);
+    mask-image: radial-gradient(closest-side, #000 82%, transparent 100%);
+  }
+
+  /* Ripeness slider: the track is the scale itself, from firm green to overripe black. */
+  .ripeness {
+    appearance: none;
+    display: block;
+    width: 100%;
+    height: 2.75rem;
+    margin: 0;
+    background: transparent;
+    cursor: grab;
+    touch-action: pan-y;
+  }
+  .ripeness:active {
+    cursor: grabbing;
+  }
+  .ripeness:focus-visible {
+    outline: none;
+  }
+  .ripeness::-webkit-slider-runnable-track {
+    height: 0.625rem;
+    border-radius: 999px;
+    background: var(--scale);
+  }
+  .ripeness::-moz-range-track {
+    height: 0.625rem;
+    border-radius: 999px;
+    background: var(--scale);
+  }
+  .ripeness::-webkit-slider-thumb {
+    appearance: none;
+    width: 2rem;
+    height: 2rem;
+    margin-top: -0.6875rem;
+    border: 3px solid var(--color-skin);
+    border-radius: 50%;
+    background: var(--color-lime);
+  }
+  .ripeness::-moz-range-thumb {
+    box-sizing: border-box;
+    width: 2rem;
+    height: 2rem;
+    border: 3px solid var(--color-skin);
+    border-radius: 50%;
+    background: var(--color-lime);
+  }
+  .ripeness:focus-visible::-webkit-slider-thumb {
+    outline: 3px solid var(--focus);
+    outline-offset: 3px;
+  }
+  .ripeness:focus-visible::-moz-range-thumb {
+    outline: 3px solid var(--focus);
+    outline-offset: 3px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .btn,
+    .link {
+      transition: none;
+    }
   }
 }
 
-/* Evidence-page type helpers. */
-@utility type-label {
-  font-family: var(--font-mono);
-  font-weight: 500;
-  font-size: 0.75rem;
-  line-height: 1.3;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--color-moss);
-}
-
-@utility type-caption {
-  font-family: var(--font-sans);
-  font-weight: 400;
-  font-size: 0.9375rem;
-  line-height: 1.55;
-}
-
-/* Hero headline polish: the second line sits on a slight tilt. */
-.hero-tilt {
-  transform: rotate(-2.5deg);
-  transform-origin: left center;
-}
-
-/* Scan line sweeping the phone reticle. */
-@keyframes sunlit-scan {
-  0%,
-  100% {
-    top: 8%;
-  }
-  50% {
-    top: 90%;
+/* Home header button: appears once the hero's own button has scrolled away. Browsers without
+   scroll timelines simply always show it. */
+@utility after-hero {
+  @supports (animation-timeline: scroll()) {
+    animation: after-hero linear both;
+    animation-timeline: scroll(root);
+    animation-range: 28rem 34rem;
   }
 }
-.scan-line {
-  animation: sunlit-scan 2.8s ease-in-out infinite;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .scan-line {
-    animation: none;
+@keyframes after-hero {
+  from {
+    opacity: 0;
+    visibility: hidden;
   }
-  .pill,
-  .pill::before,
-  .squish,
-  .fan-squish li > [aria-hidden="true"] {
-    transition: none;
+  1% {
+    visibility: visible;
   }
 }

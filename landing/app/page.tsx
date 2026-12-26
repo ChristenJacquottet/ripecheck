@@ -1,38 +1,32 @@
-import { MotionProvider } from "@/components/landing/motion-provider";
-import Navigation10 from "@/components/blocks/navigation-10";
+import { Closing } from "@/components/landing/closing";
 import { Hero } from "@/components/landing/hero";
-import { StageGuide, StageMarquee } from "@/components/landing/stage-guide";
-import Features19 from "@/components/blocks/features-19";
+import { HowItWorks } from "@/components/landing/how-it-works";
 import { Privacy } from "@/components/landing/privacy";
-import FAQ1 from "@/components/blocks/faq-1";
-import { Bridge } from "@/components/landing/bridge";
-import CTA13 from "@/components/blocks/cta-13";
-import Footer14 from "@/components/blocks/footer-14";
+import { Questions } from "@/components/landing/questions";
+import { ReleaseGate } from "@/components/landing/release-gate";
+import { SiteFooter } from "@/components/landing/site-footer";
+import { SiteHeader } from "@/components/landing/site-header";
+import { Stages } from "@/components/landing/stages";
 
 /**
- * RipeCheck landing page ("Sunlit Market"):
- * 1. Floating nav
- * 2. Hero: StaggeredText headline, Device scanner, editorial avocado, QR handoff
- * 3. Bending stage marquee + interactive four-stage guide (FanHover / ClickStack)
- * 4. How it checks in seconds (Features19)
- * 5. Privacy and honesty, then five straight answers
- * 6. The single dark bridge band, closing CTA and footer
+ * RipeCheck landing page. It opens and closes on the same green, and on a laptop every section
+ * fits one window (.fit in globals.css).
+ * The design record is docs/UI_AUDIT.md.
  */
 export default function HomePage() {
   return (
-    <MotionProvider>
-      <Navigation10 />
-      <main>
+    <>
+      <SiteHeader scan="after-hero" />
+      <main id="main">
         <Hero />
-        <StageMarquee />
-        <StageGuide />
-        <Features19 />
+        <Stages />
+        <HowItWorks />
         <Privacy />
-        <FAQ1 />
-        <Bridge />
-        <CTA13 />
+        <ReleaseGate />
+        <Questions />
+        <Closing />
       </main>
-      <Footer14 />
-    </MotionProvider>
+      <SiteFooter />
+    </>
   );
 }

@@ -5,8 +5,8 @@ import { createInferenceWorker } from './inference/createWorker';
 import { loadModelPreferWorker } from './inference/workerClient';
 import type { AppMode } from './inference/outcome';
 import { isSampleId } from './samples/procedural';
-import '@fontsource/antic/400.css';
 import '@fontsource-variable/fraunces/index.css';
+import '@fontsource-variable/geist/index.css';
 import './index.css';
 
 function readMode(): AppMode {

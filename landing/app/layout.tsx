@@ -1,32 +1,26 @@
 import type { Metadata, Viewport } from "next";
-import { Bricolage_Grotesque, Geist_Mono, Outfit } from "next/font/google";
+import { Fraunces, Geist } from "next/font/google";
 import { BRAND, SITE_URL } from "@/lib/facts";
 import "./globals.css";
 
-const bricolage = Bricolage_Grotesque({
-  variable: "--font-bricolage",
-  subsets: ["latin"],
-  weight: ["700", "800"],
-  display: "swap",
-});
-
-const outfit = Outfit({
-  variable: "--font-outfit",
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-  display: "swap",
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
+/** Same display face, and the same weight axis, as the web scanner and the iOS app. */
+const fraunces = Fraunces({
+  variable: "--font-fraunces",
   subsets: ["latin"],
   weight: "variable",
   display: "swap",
 });
 
-const title = `${BRAND.name}: ripe yet? We'll only say when we actually know.`;
+const geist = Geist({
+  variable: "--font-geist",
+  subsets: ["latin"],
+  weight: "variable",
+  display: "swap",
+});
+
+const title = `${BRAND.name}: ripe yet? We’ll only say when we actually know.`;
 const description =
-  "Point your phone at an avocado. Everything runs on your device and no photo is uploaded. RipeCheck is a research preview that says so plainly when it can't answer.";
+  "Point your phone at an avocado. Everything runs on your device and no photo is uploaded. RipeCheck is a research prototype that says so plainly when it can’t answer.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -41,13 +35,12 @@ export const metadata: Metadata = {
   },
 };
 
+/** Browser chrome takes the header's Sunlit Green, so the page starts at the top of the phone. */
 export const viewport: Viewport = {
-  themeColor: "#FFFBEA",
+  themeColor: "#007A3D",
   colorScheme: "light",
   viewportFit: "cover",
 };
-
-const NO_SCRIPT_CSS = '[style*="opacity:0"]{opacity:1!important;transform:none!important;filter:none!important}';
 
 export default function RootLayout({
   children,
@@ -57,12 +50,13 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${bricolage.variable} ${outfit.variable} ${geistMono.variable} antialiased`}
+      data-scroll-behavior="smooth"
+      className={`${fraunces.variable} ${geist.variable} antialiased`}
     >
-      <body className="min-h-screen bg-crema font-sans text-skin">
-        <noscript>
-          <style>{NO_SCRIPT_CSS}</style>
-        </noscript>
+      <body className="min-h-dvh bg-paper font-sans text-skin">
+        <a href="#main" className="skip-link">
+          Skip to content
+        </a>
         {children}
       </body>
     </html>

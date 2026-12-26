@@ -2,7 +2,9 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   images: {
-    unoptimized: true,
+    // Same-origin /_next/image only. No remote patterns: the site loads nothing from elsewhere.
+    formats: ["image/avif", "image/webp"],
+    qualities: [75],
   },
   env: {
     // Forward Vercel's production domain to client bundles so facts.ts resolves the same
