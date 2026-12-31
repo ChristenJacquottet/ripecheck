@@ -1,20 +1,20 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ScanButton } from "@/components/landing/actions";
-import { AppIcon, UnearnedPit } from "@/components/landing/mark";
+import { AppIcon } from "@/components/landing/mark";
 import { SiteFooter } from "@/components/landing/site-footer";
 import { SiteHeader } from "@/components/landing/site-header";
-import { BRAND, EVIDENCE, TESTFLIGHT_URL, WEB_SCANNER_SIMULATION_URL } from "@/lib/facts";
+import { BRAND, EVIDENCE, IOS_SOURCE_URL, TESTFLIGHT_URL, WEB_SCANNER_SIMULATION_URL } from "@/lib/facts";
 
 export const metadata: Metadata = {
   title: `Open ${BRAND.name}`,
   description:
-    "Open the RipeCheck web scanner in your phone’s browser. The native iPhone app has no TestFlight build yet.",
+    "Open the RipeCheck web scanner in your phone’s browser. The native iPhone app is open source and headed for TestFlight.",
 };
 
 /**
  * Phone-first page behind the QR code. A chooser, never a redirect: the web scanner runs
- * today, and the iPhone app stays visibly unavailable until a verified TestFlight link is set.
+ * today, and the iPhone app links to its source until a verified TestFlight link is set.
  */
 export default function GetPage() {
   return (
@@ -35,43 +35,39 @@ export default function GetPage() {
           </div>
           <ScanButton className="mt-6 w-full" />
           <p className="mt-6 text-[1.0625rem] leading-[1.55]">
-            <strong className="font-semibold">There is no ripeness model yet.</strong> You can try the
-            real camera, crop and photo check. Every scan ends in a plain &ldquo;No ripeness model
-            yet&rdquo;, and your photo stays on your phone.
+            <strong className="font-semibold">The camera, auto-framing and photo check are live.</strong>{" "}
+            The ripeness verdict has to be earned: v1 missed our release bar, so a finished scan
+            says a plain &ldquo;No ripeness model yet&rdquo;. Your photo stays on your phone.
           </p>
         </section>
 
         <section aria-labelledby="ios-title" className="mt-12 border-t border-rule pt-8">
           <div className="flex items-center gap-5">
-            {TESTFLIGHT_URL ? (
-              <AppIcon className="size-16" />
-            ) : (
-              <span
-                aria-hidden="true"
-                className="grid size-16 shrink-0 place-items-center rounded-[22%] border-2 border-dashed border-moss text-moss"
-              >
-                <UnearnedPit className="size-[66%]" />
-              </span>
-            )}
+            <AppIcon className="size-16" />
             <div>
               <h2 id="ios-title" className="text-[1.5rem]">
-                iPhone app
+                Native iPhone app
               </h2>
               <p className="mt-1 text-[1rem] text-moss">
-                {TESTFLIGHT_URL ? "Beta, through TestFlight." : "Not available yet."}
+                {TESTFLIGHT_URL ? "In beta on TestFlight." : "Open source now, TestFlight next."}
               </p>
             </div>
           </div>
+          <p className="mt-4 text-[1.0625rem] leading-[1.55] text-moss">
+            Written in SwiftUI, with Apple Vision for <span className="whitespace-nowrap">auto-framing</span> and Core ML ready for a model that
+            passes.{" "}
+            {TESTFLIGHT_URL
+              ? "The code is open source."
+              : "Next is its first run on a physical iPhone, then the TestFlight beta. Until then, the web scanner is the one to use."}
+          </p>
           {TESTFLIGHT_URL ? (
             <a href={TESTFLIGHT_URL} rel="noreferrer" className="btn mt-6 w-full">
               Open in TestFlight
             </a>
-          ) : (
-            <p className="mt-4 text-[1.0625rem] leading-[1.55] text-moss">
-              The native app is written, but it has not been run on a phone and has no TestFlight
-              build. Use the web scanner for now.
-            </p>
-          )}
+          ) : null}
+          <a href={IOS_SOURCE_URL} rel="noreferrer" className="link mt-2 inline-flex min-h-11 items-center text-[1.0625rem] text-market">
+            See the iOS source
+          </a>
         </section>
 
         <section aria-labelledby="curious-title" className="mt-12 border-t border-rule pt-8">
@@ -89,7 +85,7 @@ export default function GetPage() {
             <Link href={EVIDENCE.overview} className="link text-market">
               Read the evidence
             </Link>{" "}
-            for why no model ships yet.
+            for why v1 was refused and what v2 has to do.
           </p>
         </section>
       </main>

@@ -20,12 +20,15 @@ export function Questions() {
     <section
       id="questions"
       aria-labelledby="questions-title"
-      className="fit slant-r bg-sun pb-20 pt-[calc(var(--slant)+4rem)] lg:pt-[calc(var(--slant)+var(--fit-pad))]"
+      className="fit slant-r bg-sun pb-20 pt-[calc(var(--slant)+4rem)] lg:pb-[var(--fit-pad)] lg:pt-[calc(var(--slant)+var(--fit-pad))]"
     >
       <div className={cn(CONTAINER, "grid gap-x-16 gap-y-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]")}>
-        <h2 id="questions-title" className="text-[clamp(2.5rem,min(5vw,8svh),4rem)]">
-          Straight answers
-        </h2>
+        <div>
+          <h2 id="questions-title" className="text-[clamp(2.5rem,min(5vw,8svh),4rem)]">
+            Straight answers
+          </h2>
+          <p className="mt-4 text-[1.125rem] leading-[1.45]">What works today and what comes next.</p>
+        </div>
         <ul className="grid gap-3.5 lg:gap-3">
           {FAQ_ITEMS.map((item, index) => {
             const isOpen = open === index;

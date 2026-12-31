@@ -2,7 +2,7 @@ import { QrHandoff, ScanButton } from "@/components/landing/actions";
 import { Phone } from "@/components/landing/phone";
 import { CameraScreen } from "@/components/landing/screens";
 import { CONTAINER } from "@/lib/layout";
-import { CAMERA_SCREEN, HERO_PHONE_CAPTION } from "@/lib/facts";
+import { CAMERA_SCREEN, HERO_PHONE_CAPTION, RECALL_GATE } from "@/lib/facts";
 import { cn } from "@/lib/utils";
 
 /**
@@ -26,9 +26,9 @@ export function Hero() {
             </span>
           </h1>
           <p className="mt-5 max-w-[36rem] text-[1.125rem] leading-[1.5]">
-            RipeCheck is an avocado camera that runs entirely on your phone. It&rsquo;s a research
-            prototype: no ripeness model has passed our tests, so today it tells you that instead of
-            guessing.
+            RipeCheck is an avocado camera that runs entirely on your phone, and we refuse to ship a
+            model that guesses. v1 missed our {RECALL_GATE.threshold.toFixed(2)} release bar, so v2 goes
+            after real phone photos next. The camera, <span className="whitespace-nowrap">auto-framing</span> and photo check are live.
           </p>
           <div className="mt-7 flex flex-col gap-x-7 gap-y-3 sm:flex-row sm:items-center">
             <ScanButton className="btn-lime" />
