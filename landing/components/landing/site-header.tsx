@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ScanButton } from "@/components/landing/actions";
 import { Lockup } from "@/components/landing/mark";
 import { CONTAINER } from "@/lib/layout";
-import { BRAND, EVIDENCE } from "@/lib/facts";
+import { BRAND, EVIDENCE, REPO_URL } from "@/lib/facts";
 import { cn } from "@/lib/utils";
 
 const LINKS = [
@@ -11,6 +11,9 @@ const LINKS = [
   { label: "Privacy", href: "/#privacy" },
   { label: "Evidence", href: EVIDENCE.overview },
 ] as const;
+
+const LINK =
+  "inline-flex min-h-11 items-center px-3.5 text-[0.9375rem] font-medium underline decoration-transparent decoration-[1.5px] underline-offset-[0.4em] transition-colors duration-150 hover:decoration-lime aria-[current]:decoration-lime";
 
 /** One header for every page: Sunlit Green, lime mark, same links. */
 export function SiteHeader({
@@ -34,12 +37,17 @@ export function SiteHeader({
                 <Link
                   href={item.href}
                   aria-current={current === item.href ? "page" : undefined}
-                  className="inline-flex min-h-11 items-center px-3.5 text-[0.9375rem] font-medium underline decoration-transparent decoration-[1.5px] underline-offset-[0.4em] transition-colors duration-150 hover:decoration-lime aria-[current]:decoration-lime"
+                  className={LINK}
                 >
                   {item.label}
                 </Link>
               </li>
             ))}
+            <li className="max-lg:hidden">
+              <a href={REPO_URL} rel="noreferrer" className={LINK}>
+                GitHub
+              </a>
+            </li>
           </ul>
           {scan === "never" ? null : (
             <ScanButton className={cn("btn-lime btn-sm md:ml-3", scan === "after-hero" && "max-md:after-hero")} />

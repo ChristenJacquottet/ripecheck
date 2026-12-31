@@ -1,6 +1,7 @@
 import PhotosUI
 import RipeCheckCore
 import SwiftUI
+import UIKit
 
 /// Full-screen Skin-side AVFoundation viewfinder (always dark regardless of system appearance).
 /// Sheets opened from this screen follow system appearance.
@@ -13,6 +14,7 @@ struct ScannerView: View {
     #endif
     let onOpenSettings: () -> Void
 
+    @Environment(\.openURL) private var openURL
     @State private var selectedPhotoItem: PhotosPickerItem?
     @State private var showingSampleDrawer: Bool = false
     @State private var viewportSize: CGSize = .zero
@@ -357,6 +359,24 @@ struct ScannerView: View {
                     .padding(.vertical, 10)
                     .background(Color.black.opacity(0.55), in: Capsule())
 
+                // iOS asks for the camera once. After a "no", the only way back is the Settings app.
+                if camera.authorizationState == .denied {
+                    Button {
+                        if let settingsURL = URL(string: UIApplication.openSettingsURLString) {
+                            openURL(settingsURL)
+                        }
+                    } label: {
+                        Label("Open Settings", systemImage: "gearshape.fill")
+                            .font(.footnote.weight(.semibold))
+                            .foregroundStyle(RipeCheckTheme.skinInk)
+                            .padding(.horizontal, 16)
+                            .frame(minHeight: 44)
+                            .background(.ultraThinMaterial, in: Capsule())
+                            .overlay(Capsule().stroke(Color.white.opacity(0.18), lineWidth: 1))
+                    }
+                    .accessibilityHint("Opens the Settings app, where you can allow the camera for RipeCheck")
+                }
+
                 if camera.authorizationState != .authorized {
                     Button {
                         showingSampleDrawer = true
@@ -501,7 +521,9 @@ struct ScannerView: View {
                 Text(camera.authorizationState == .denied ? "Camera access denied" : "Camera unavailable here")
                     .font(RipeCheckTheme.displaySection)
                     .foregroundStyle(RipeCheckTheme.skinInk)
-                Text("Import a photo from your library or run a procedurally drawn avocado through ripecheck-preprocess-v1.")
+                Text(camera.authorizationState == .denied
+                     ? "Allow the camera in Settings to scan. You can also import a photo or try a drawn sample."
+                     : "Import a photo from your library or run a procedurally drawn avocado through ripecheck-preprocess-v1.")
                     .font(.footnote)
                     .foregroundStyle(RipeCheckTheme.skinInk.opacity(0.75))
                     .multilineTextAlignment(.center)

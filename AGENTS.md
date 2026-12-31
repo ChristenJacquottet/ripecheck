@@ -31,6 +31,15 @@ these promises intact:
 - `ml/`: Python training and evaluation pipeline. `uv run ruff check .`, `uv run pytest`,
   `uv run ripecheck-ml --help`. All text I/O passes `encoding="utf-8"` so it works on
   Windows without `PYTHONUTF8=1`; `tests/test_text_encoding.py` enforces this.
+- `ios/`: SwiftUI app and Swift package. The Xcode project has two app targets, the public `RipeCheck` and
+  the private, owner-only `RipeCheckFieldCollector`. `swift test` in `ios/` and **⌘U** in Xcode need a
+  Mac, and CI does not run them. Each app target bundles its own `PrivacyInfo.xcprivacy`
+  ([ios/README.md](ios/README.md), [ios/TESTFLIGHT.md](ios/TESTFLIGHT.md)).
+- `landing/`: Next.js landing page, `/evidence` and `/privacy`. `npm run lint` and
+  `NEXT_PUBLIC_SITE_URL=https://ripecheck-landing.vercel.app npm run build`. Every number and claim on
+  the site lives in `landing/lib/facts.ts` with its source.
+- `supabase/`: database migrations for the Field Collector's optional owner sync. The public web and iOS
+  apps never use it ([supabase/README.md](supabase/README.md)).
 - `contracts/`: shared metadata schema and golden vectors. Regenerate the schema from
   `web/src/inference/metadata.ts` with `npm run contract:schema`, and the golden vectors
   with `ripecheck-ml golden`. Never edit them by hand.

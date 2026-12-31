@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Lockup } from "@/components/landing/mark";
 import { CONTAINER } from "@/lib/layout";
-import { BRAND, EVIDENCE, WEB_SCANNER_ROOT_URL } from "@/lib/facts";
+import { BRAND, EVIDENCE, PRIVACY_POLICY_PATH, REPO_URL, WEB_SCANNER_ROOT_URL } from "@/lib/facts";
 import { cn } from "@/lib/utils";
 
 const LINK = "link inline-flex min-h-11 items-center text-paper";
@@ -31,6 +31,16 @@ export function SiteFooter() {
                 <Link href={EVIDENCE.overview} className={LINK}>
                   Evidence
                 </Link>
+              </li>
+              <li>
+                <Link href={PRIVACY_POLICY_PATH} className={LINK}>
+                  Privacy policy
+                </Link>
+              </li>
+              <li>
+                <a href={REPO_URL} rel="noreferrer" className={LINK}>
+                  Source on GitHub
+                </a>
               </li>
             </ul>
           </nav>

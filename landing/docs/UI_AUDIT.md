@@ -144,9 +144,9 @@ Checked on the production build:
    owner to confirm.
 3. **iOS colours.** `RipeCheckTheme.swift` still uses `#2F5D34`, `#D7E893` and `#F8F7EE` instead of the
    Check-Pit palette.
-4. **Social card.** There is no Open Graph image. It should be a real photograph too.
-5. **README pictures.** `docs/screenshots/` shows an older scanner. Refresh with
-   `npm run e2e:screenshots`.
+4. **Social card.** Done on 2026-12-30: `public/og.png`, type and the Check-Pit mark only, drawn by
+   `scripts/og-card.html`. A real photograph can replace it later.
+5. **README pictures.** Done on 2026-12-30: `docs/screenshots/` was regenerated from the current scanner.
 6. **Which test record the site should cite.** The home page and `/evidence` quote
    `2026-11-04-hass-v1-evaluation.json`: 7 of 10. The later strong-baseline report judges the same model
    against a tougher comparison and an extra rule: 8 of 11. Both fail for the same three reasons.

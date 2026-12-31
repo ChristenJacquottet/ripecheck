@@ -1,11 +1,22 @@
 # 🥑 RipeCheck
 
-**An on-device avocado ripeness scanner that refuses to guess, because its own model failed the release gate.**
+**An avocado camera that refuses to guess.** It runs entirely on your device. Its own ripeness model failed a release gate that was set before the test, so the app says *No ripeness model yet* instead of making up an answer.
+
+### [Live site](https://ripecheck-landing.vercel.app/) · [Web scanner](https://ripecheck-ashy.vercel.app/) (phone) · [Try it on a laptop](https://ripecheck-ashy.vercel.app/?sample=ripe) · [iOS app source](ios/)
 
 [![CI](https://github.com/ChristenJacquottet/ripecheck/actions/workflows/ci.yml/badge.svg)](https://github.com/ChristenJacquottet/ripecheck/actions/workflows/ci.yml)
-&nbsp;PyTorch · ONNX Runtime Web (WASM, in a Web Worker) · React 19 · TypeScript · Playwright · MIT
+[![License: MIT](https://img.shields.io/github/license/ChristenJacquottet/ripecheck)](LICENSE)
 
-The release bar was committed before the model saw the test set. The best candidate, a fine-tuned EfficientNet-B0, missed it on held-out fruit, so it did not ship. The app runs the whole pipeline in your browser and then says *No ripeness model yet*.
+[![The RipeCheck landing page: "Ripe yet? We'll only say when we actually know", beside a phone framing an avocado](docs/screenshots/00-landing.jpg)](https://ripecheck-landing.vercel.app/)
+
+<sub>The landing page. The avocado in the phone is AI-generated, not a real photo.</sub>
+
+| Part | Built with | Status |
+| --- | --- | --- |
+| [Web scanner](web/) | React 19, TypeScript, ONNX Runtime Web in a Web Worker | Live. No ripeness model released |
+| [iOS app](ios/) | SwiftUI, AVFoundation, Vision, Core ML | Source ready, TestFlight prep in progress. Not yet run on a physical iPhone |
+| [Landing page](landing/) | Next.js 16, Tailwind CSS 4 | Live |
+| [ML pipeline](ml/) | PyTorch, ONNX and Core ML export | Best model, a fine-tuned EfficientNet-B0, failed the gate |
 
 ## The release gate, and the model that failed it
 
@@ -25,6 +36,8 @@ The release bar was committed before the model saw the test set. The best candid
 | Browser ↔ Python: largest probability difference | ≤ 0.02 | 1.6e-5 | ✅ |
 
 <sub>Confidence intervals resample whole fruit, not photos, because photos of one avocado are correlated. ECE is a point estimate. The gate also checks that the data is real and that the look-2 baseline was chosen on development data only; both pass. Sources: [look 1](docs/reports/2026-11-04-hass-v1.md) ([JSON](docs/reports/2026-11-04-hass-v1-evaluation.json)), [look 2](docs/reports/2026-11-04-strong-baseline-v1.md) ([JSON](docs/reports/2026-11-04-strong-baseline-v1-evaluation.json)), [model card](docs/reports/2026-11-04-hass-v1-model-card.md), [gate config](ml/configs/release_gate.toml).</sub>
+
+The table combines both test looks, so it shows four misses. Counted separately, the model passed 7 of 10 criteria in look 1 and 8 of 11 in look 2, failing on recall, calibration and the baseline comparison each time. The live site quotes look 1.
 
 **What "pre-registered" means here.** The thresholds were committed to the private development repository on 2026-11-03, US Central time (commits `8a67561` and significance rule `07bf06e`, predating this single-commit public export), before the first look at the test set on 2026-11-04. One rule changed after that look, and it got stricter: the model must now beat the *strongest* simple baseline, not just the colour histogram. That is why there are two baseline rows. The second look reused the same test set, so it is not independent evidence.
 
@@ -46,17 +59,19 @@ The release bar was committed before the model saw the test set. The best candid
 
 RipeCheck is a research project, not a food-quality or safety tool.
 
-## Run it locally (no avocado needed)
+## Run it (no avocado needed)
+
+The quickest look is the live scanner with a drawn sample: [ripecheck-ashy.vercel.app/?sample=ripe](https://ripecheck-ashy.vercel.app/?sample=ripe). To run it yourself:
 
 Needs Node 22.12 or newer.
 
 ```bash
 git clone https://github.com/ChristenJacquottet/ripecheck.git
 cd ripecheck/web
-npm ci && npm run build && npm run preview   # http://localhost:4173
+npm ci && npm run build && npm run preview   # then open http://localhost:4173/?sample=ripe
 ```
 
-Press a tile under **No avocado handy? Try a sample**, or open a link directly:
+On a laptop, the bare address shows a QR code for your phone. These links skip it. You can also choose *Continue on desktop anyway*, then **Settings → Try a sample**.
 
 | Link | What you see |
 | --- | --- |
@@ -66,13 +81,25 @@ Press a tile under **No avocado handy? Try a sample**, or open a link directly:
 
 <div align="center">
 
-<img src="docs/screenshots/01-start.png" width="200" alt="Start screen with the sample gallery: five drawn avocados" />
+<img src="docs/screenshots/01-start.png" width="200" alt="Start screen: Point at one avocado, with a note that no validated ripeness model is available yet" />
 <img src="docs/screenshots/12-sample-walkthrough.png" width="200" alt="A drawn sample walked through decode, crop, quality, preprocessing and the model step, ending in an honest refusal" />
 <img src="docs/screenshots/02-scanner.png" width="200" alt="Full-screen live scanner with reticle and a result labelled simulated" />
 
 <sub>Real app states from <code>npm run e2e:screenshots</code>. The avocados are drawn by code in this repository, not photos. Any result shown comes from a hand-built synthetic test model and is labelled "Simulated".</sub>
 
 </div>
+
+## Native iOS app
+
+[`ios/`](ios/) is a SwiftUI app with the same rule: no validated model, no answer.
+
+- **Useful before any verdict.** Each scan leads with a photo check (*Clear photo*, *Too dark*, *Blurry photo*) and a colour readout, then says plainly that RipeCheck doesn't rate ripeness.
+- **Auto-framing with Apple Vision.** It finds the main object in view and crops to it. It does not check that the object is an avocado.
+- **Same preprocessing as training.** The Swift version is tested against the same golden vectors as the TypeScript and Python versions.
+- **Core ML with a checksum.** A model package must match its recorded SHA-256 before it is compiled.
+- **Private by construction.** The public target contains no networking code and bundles an Apple privacy manifest that declares no tracking and no collected data. A separate private target collects field data.
+
+**Status:** source ready, TestFlight prep in progress, not yet run on a physical iPhone. CI does not build it, because that needs a Mac. Details: [ios/README.md](ios/README.md) and [ios/TESTFLIGHT.md](ios/TESTFLIGHT.md).
 
 ## What the research found
 
@@ -107,7 +134,7 @@ Every number below comes from a committed report. All of them are measured on **
 
 ## Sample gallery and field test mode
 
-**Sample gallery.** Five avocados drawn by code: firm, breaking, ripe, overripe, and a dim, off-centre shot that fails the quality check. One click runs a sample through the real pipeline: decode, default crop, quality check, colour readout, the 224 × 224 preprocessed input, then the model step. A walkthrough explains each step next to the app's normal answer. Each card says *Drawn, not a photo* and shows the label the drawing was made with, *not something RipeCheck worked out*. With no model installed, the walkthrough ends in a refusal, which is the point. `npm run samples` writes the same images and a contact sheet to disk.
+**Sample gallery** (**Settings → Try a sample**, or a link such as [`?sample=ripe`](https://ripecheck-ashy.vercel.app/?sample=ripe)). Five avocados drawn by code: firm, breaking, ripe, overripe, and a dim, off-centre shot that fails the quality check. One click runs a sample through the real pipeline: decode, default crop, quality check, colour readout, the 224 × 224 preprocessed input, then the model step. A walkthrough explains each step next to the app's normal answer. Each card says *Drawn, not a photo* and shows the label the drawing was made with, *not something RipeCheck worked out*. With no model installed, the walkthrough ends in a refusal, which is the point. `npm run samples` writes the same images and a contact sheet to disk.
 
 **Field test mode** (Settings) is how real evidence will be collected:
 
@@ -196,15 +223,24 @@ Engineering items are in [docs/ROADMAP.md](docs/ROADMAP.md).
 | Path | What |
 | --- | --- |
 | [`web/`](web/) | Vite + React app. `src/capture` (state machine, camera, image I/O, quality), `src/crop`, `src/inference` (contract, preprocessing, adapter, worker), `src/samples` (procedural gallery), `pwa/` (service worker), `e2e/` (Playwright), `scripts/browser-eval.ts` |
+| [`ios/`](ios/) | SwiftUI app, `RipeCheckCore` Swift package and tests: camera, Vision auto-framing, preprocessing, photo check, Core ML loading. Also the private, owner-only Field Collector target ([README](ios/README.md)) |
+| [`landing/`](landing/) | Next.js landing page, the [evidence record](https://ripecheck-landing.vercel.app/evidence) and the [privacy policy](https://ripecheck-landing.vercel.app/privacy). Every number comes from `lib/facts.ts`, with its source |
 | [`ml/`](ml/) | `ripecheck-ml` CLI: manifest validation, fruit-level splits, baselines, training, calibration, export, prediction, evaluation, release ([README](ml/README.md)) |
 | [`contracts/`](contracts/) | Generated model-metadata JSON Schema and shared preprocessing golden vectors |
+| [`supabase/`](supabase/) | Database migrations for the Field Collector's optional owner sync. The public web and iOS apps never use it ([README](supabase/README.md)) |
 | [`docs/`](docs/) | **[Research log](docs/RESEARCH.md)** · [Evaluation ladder](docs/EVALUATION.md) · [Data protocol](docs/DATA_PROTOCOL.md) · [Phone testing](docs/PHONE_TESTING.md) · [Verification](docs/VERIFICATION.md) · [Model contract](docs/MODEL_CONTRACT.md) · [User flow](docs/UX_FLOW.md) · [Training plan](docs/TRAINING_PLAN.md) · [Roadmap](docs/ROADMAP.md) · [Provenance](docs/PROVENANCE.md) |
 
 ## Hosting
 
-The app is a static site, because everything runs in the visitor's browser. GitHub Pages (HTTPS, which camera access needs) is enough, including for a future model of about 6 MB. The bundled ONNX Runtime WASM is 14.8 MB (3.9 MB gzipped).
+| Site | Address | Role |
+| --- | --- | --- |
+| Landing page | [ripecheck-landing.vercel.app](https://ripecheck-landing.vercel.app/) | Primary (Vercel) |
+| Web scanner | [ripecheck-ashy.vercel.app](https://ripecheck-ashy.vercel.app/) | Primary (Vercel) |
+| Web scanner | [christenjacquottet.github.io/ripecheck](https://christenjacquottet.github.io/ripecheck/) | Mirror (GitHub Pages) |
 
-[`pages.yml`](.github/workflows/pages.yml) builds and checks the publishable site on every push to `main`: no sourcemaps, the CSP present, the service worker emitted. It deploys only when run by hand. To publish, set *Settings → Pages → Source* to **GitHub Actions**, then run *Deploy demo to GitHub Pages* from the Actions tab. The build uses relative paths, so it works under `/ripecheck/` without configuration.
+The scanner is a static site, because everything runs in the visitor's browser. Any HTTPS host is enough (camera access needs HTTPS), including for a future model of about 6 MB. The bundled ONNX Runtime WASM is 14.8 MB (3.9 MB gzipped).
+
+[`pages.yml`](.github/workflows/pages.yml) builds and checks the publishable site on every push to `main`: no sourcemaps, the CSP present, the service worker emitted. It updates the mirror only when *Deploy demo to GitHub Pages* is run by hand from the Actions tab. The build uses relative paths, so it works under `/ripecheck/` without configuration.
 
 ## Provenance and licence
 

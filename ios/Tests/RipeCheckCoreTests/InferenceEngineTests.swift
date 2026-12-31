@@ -154,7 +154,7 @@ final class InferenceEngineTests: XCTestCase {
         XCTAssertEqual(reason, .noModel)
 
         let plain = PlainResult.make(from: outcome)
-        XCTAssertEqual(plain.headline, "No ripeness model yet")
+        XCTAssertEqual(plain.headline, "RipeCheck doesn't rate ripeness")
         XCTAssertNil(plain.provenanceBadge)
     }
 

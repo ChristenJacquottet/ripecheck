@@ -46,7 +46,7 @@ export function Hero() {
           >
             <CameraScreen />
           </Phone>
-          <figcaption className="mt-3 max-w-[20rem] text-balance text-center text-[0.875rem] leading-snug">{HERO_PHONE_CAPTION.value}</figcaption>
+          <figcaption className="mt-3 translate-y-4 max-w-[20rem] text-balance text-center text-[0.875rem] leading-snug">{HERO_PHONE_CAPTION.value}</figcaption>
         </figure>
       </div>
     </section>

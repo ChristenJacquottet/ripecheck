@@ -47,6 +47,9 @@
 @custom-variant tall-1 (@media (min-height: 47rem));
 @custom-variant tall-2 (@media (min-height: 51rem));
 @custom-variant tall-3 (@media (min-height: 56rem));
+/* A laptop or desktop. Same query as DESKTOP_HANDOFF_QUERY in web/src/ui/DesktopHandoff.tsx, which
+   decides who sees the scanner's phone QR code. */
+@custom-variant desk (@media (min-width: 900px) and (pointer: fine));
 /* Room to hold a whole section still while it plays. */
 @custom-variant pin (@media (min-width: 64rem) and (min-height: 38rem));
 @media (max-width: 640px) {
@@ -302,6 +305,40 @@
   .ripeness:focus-visible::-moz-range-thumb {
     outline: 3px solid var(--focus);
     outline-offset: 3px;
+  }
+
+  /* Release bar: an invisible native slider over the whole chart, so the drawn bar can be dragged
+     from anywhere along its height. The thumb width must match THUMB in gate-bar.tsx. */
+  .gate-input {
+    appearance: none;
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    background: transparent;
+    cursor: grab;
+    opacity: 0;
+    touch-action: pan-y;
+  }
+  .gate-input:active {
+    cursor: grabbing;
+  }
+  .gate-input::-webkit-slider-runnable-track {
+    height: 100%;
+  }
+  .gate-input::-moz-range-track {
+    height: 100%;
+  }
+  .gate-input::-webkit-slider-thumb {
+    appearance: none;
+    width: 2.75rem;
+    height: 100%;
+  }
+  .gate-input::-moz-range-thumb {
+    width: 2.75rem;
+    height: 100%;
+    border: 0;
   }
 
   @media (prefers-reduced-motion: reduce) {

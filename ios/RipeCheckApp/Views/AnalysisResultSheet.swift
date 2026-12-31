@@ -28,10 +28,13 @@ struct AnalysisResultSheet: View {
                             sampleDisclaimerBanner(spec: spec)
                         }
 
-                        headlineCard
-
-                        if let issue = analysis.quality.issue {
-                            qualityWarningCard(issue: issue)
+                        // With no rating to give, the photo check is the result, so it goes first.
+                        if isRefused {
+                            photoCheckCard
+                            headlineCard
+                        } else {
+                            headlineCard
+                            photoCheckCard
                         }
 
                         if case .scored(let scored) = analysis.outcome {
@@ -48,7 +51,7 @@ struct AnalysisResultSheet: View {
                 // Fixed footnote per Skin & Flesh spec
                 VStack(spacing: 0) {
                     Divider().overlay(RipeCheckTheme.rule)
-                    Text("Research prototype. Not food-safety advice.")
+                    Text("Not food-safety advice")
                         .font(.caption)
                         .foregroundStyle(RipeCheckTheme.moss)
                         .frame(maxWidth: .infinity)
@@ -86,7 +89,7 @@ struct AnalysisResultSheet: View {
             HStack(spacing: 6) {
                 Image(systemName: "shield.slash")
                     .font(.caption.weight(.semibold))
-                Text("No model · Refused")
+                Text("No ripeness rating")
                     .modifier(RipeCheckTheme.badgeTypography)
             }
             .foregroundStyle(RipeCheckTheme.moss)
@@ -171,12 +174,10 @@ struct AnalysisResultSheet: View {
                 }
 
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(isRefused ? "No ripeness model yet" : plain.headline)
+                    Text(plain.headline)
                         .font(RipeCheckTheme.displayTitle)
                         .foregroundStyle(RipeCheckTheme.ink)
-                    Text(isRefused
-                         ? "RipeCheck won't guess without a validated model. Your photo stayed on this device."
-                         : plain.advice)
+                    Text(plain.advice)
                         .font(.subheadline)
                         .foregroundStyle(RipeCheckTheme.moss)
                 }
@@ -184,7 +185,7 @@ struct AnalysisResultSheet: View {
 
             if case .unavailable = analysis.outcome {
                 (
-                    Text("Meanwhile, the usual hand check: ").fontWeight(.medium)
+                    Text("The usual hand check: ").fontWeight(.medium)
                     + Text("press gently near the stem. A slight give usually means ready.")
                 )
                     .font(.caption)
@@ -236,22 +237,75 @@ struct AnalysisResultSheet: View {
         .background(RipeCheckTheme.well, in: RoundedRectangle(cornerRadius: RipeCheckTheme.radiusControl, style: .continuous))
     }
 
-    private func qualityWarningCard(issue: QualityIssue) -> some View {
-        HStack(alignment: .top, spacing: 12) {
-            Image(systemName: "camera.metering.unknown")
-                .foregroundStyle(RipeCheckTheme.tagFg)
-            VStack(alignment: .leading, spacing: 4) {
-                Text(issue.shortGuidance)
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(RipeCheckTheme.tagFg)
-                Text(issue.longGuidance)
-                    .font(.caption)
-                    .foregroundStyle(RipeCheckTheme.tagFg.opacity(0.9))
+    private var photoCheckCard: some View {
+        let check = PhotoCheckSummary.make(from: analysis.quality)
+        return VStack(alignment: .leading, spacing: 12) {
+            HStack(alignment: .top, spacing: 12) {
+                ZStack {
+                    Circle()
+                        .fill(check.passed ? RipeCheckTheme.hass.opacity(0.15) : RipeCheckTheme.tagBg)
+                        .frame(width: 44, height: 44)
+                    Image(systemName: check.passed ? "camera.viewfinder" : "exclamationmark.triangle.fill")
+                        .font(.system(size: 19, weight: .semibold))
+                        .foregroundStyle(check.passed ? RipeCheckTheme.hass : RipeCheckTheme.tagFg)
+                }
+                .accessibilityHidden(true)
+
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(check.headline)
+                        .font(RipeCheckTheme.displayTitle)
+                        .foregroundStyle(RipeCheckTheme.ink)
+                    Text(check.advice)
+                        .font(.subheadline)
+                        .foregroundStyle(RipeCheckTheme.moss)
+                }
+            }
+
+            if check.passed {
+                VStack(alignment: .leading, spacing: 8) {
+                    ForEach(check.passedChecks, id: \.self) { line in
+                        Label {
+                            Text(line)
+                                .foregroundStyle(RipeCheckTheme.ink)
+                        } icon: {
+                            Image(systemName: "checkmark.circle.fill")
+                                .foregroundStyle(RipeCheckTheme.hass)
+                        }
+                        .font(.subheadline)
+                    }
+                }
+            }
+
+            if let color = analysis.color {
+                HStack(spacing: 12) {
+                    RoundedRectangle(cornerRadius: 8, style: .continuous)
+                        .fill(Color(
+                            red: color.meanRed / 255.0,
+                            green: color.meanGreen / 255.0,
+                            blue: color.meanBlue / 255.0
+                        ))
+                        .frame(width: 32, height: 32)
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 8, style: .continuous)
+                                .strokeBorder(RipeCheckTheme.rule, lineWidth: 1)
+                        )
+                        .accessibilityHidden(true)
+                    Text(color.summary)
+                        .font(.caption)
+                        .foregroundStyle(RipeCheckTheme.moss)
+                }
+                .padding(12)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(RipeCheckTheme.well, in: RoundedRectangle(cornerRadius: RipeCheckTheme.radiusControl, style: .continuous))
             }
         }
-        .padding(12)
+        .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(RipeCheckTheme.tagBg, in: RoundedRectangle(cornerRadius: RipeCheckTheme.radiusControl, style: .continuous))
+        .background(RipeCheckTheme.card, in: RoundedRectangle(cornerRadius: RipeCheckTheme.radiusCard, style: .continuous))
+        .overlay(
+            RoundedRectangle(cornerRadius: RipeCheckTheme.radiusCard, style: .continuous)
+                .strokeBorder(RipeCheckTheme.rule, lineWidth: 1)
+        )
     }
 
     private func confidenceBreakdownCard(scored: ScoredOutcome) -> some View {

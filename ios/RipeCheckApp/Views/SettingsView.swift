@@ -4,6 +4,15 @@ import SwiftUI
 import RipeCheckFieldCollectorCore
 #endif
 
+#if !FIELD_COLLECTOR
+/// Pages the public app links to. They open in Safari or Mail; the app itself makes no requests.
+enum AppLinks {
+    static let privacyPolicy = URL(string: "https://ripecheck-landing.vercel.app/privacy")!
+    static let evidence = URL(string: "https://ripecheck-landing.vercel.app/evidence")!
+    static let support = URL(string: "mailto:info@christenjacquottet.com")!
+}
+#endif
+
 struct SettingsView: View {
     @ObservedObject var viewModel: AppViewModel
     @Environment(\.dismiss) private var dismiss
@@ -27,6 +36,8 @@ struct SettingsView: View {
                 privacyPromisesSection
                 #if FIELD_COLLECTOR
                 privateOwnerSyncSection
+                #else
+                aboutSection
                 #endif
             }
             .scrollContentBackground(.hidden)
@@ -86,9 +97,9 @@ struct SettingsView: View {
             Text("Model & Honesty Contract")
         } footer: {
             #if DEBUG || FIELD_COLLECTOR
-            Text("Standard mode only runs a model that passed the real-fruit release gate. Because none has passed yet, Standard mode honestly reports \"No ripeness model yet\". Evaluation badges every answer Unvalidated; Simulation runs the synthetic fixture and badges every answer Simulated.")
+            Text("Standard mode only runs a model that passed the real-fruit release gate. None has passed, so Standard mode reports \"RipeCheck doesn't rate ripeness\". Evaluation badges every answer Unvalidated; Simulation runs the synthetic fixture and badges every answer Simulated.")
             #else
-            Text("Standard mode only runs a model that passed the real-fruit release gate. Because none has passed yet, RipeCheck honestly reports \"No ripeness model yet\" instead of guessing.")
+            Text("Standard mode only runs a model that passed the real-fruit release gate. None has passed, so RipeCheck checks the photo and says it doesn't rate ripeness, instead of guessing.")
             #endif
         }
     }
@@ -118,6 +129,27 @@ struct SettingsView: View {
         .font(.subheadline)
         .foregroundStyle(RipeCheckTheme.ink)
     }
+
+    #if !FIELD_COLLECTOR
+    private var aboutSection: some View {
+        Section {
+            Link(destination: AppLinks.privacyPolicy) {
+                Label("Privacy Policy", systemImage: "hand.raised")
+            }
+            Link(destination: AppLinks.evidence) {
+                Label("Evaluation Evidence", systemImage: "chart.bar.doc.horizontal")
+            }
+            Link(destination: AppLinks.support) {
+                Label("Contact Support", systemImage: "envelope")
+            }
+        } header: {
+            Text("About")
+        } footer: {
+            Text("These open in your browser or mail app. RipeCheck itself makes no network calls.")
+        }
+        .tint(RipeCheckTheme.hass)
+    }
+    #endif
 
     #if FIELD_COLLECTOR
     private var fieldCollectorToggleSection: some View {

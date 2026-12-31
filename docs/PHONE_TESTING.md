@@ -40,7 +40,7 @@ It launches full-screen with its own icon.
 
 ## What to try
 
-1. **Start scanning.** The rear camera opens full-screen. Only the pixels inside the rounded square are analysed.
+1. **Scan an avocado.** The rear camera opens full-screen and the square frames the main object by itself. Only the pixels inside the rounded square are analysed.
 2. **Live scan.** With a model (simulation or evaluation mode), the chip under the square updates a few times a second. The brackets turn green when the reading is stable for three frames.
 3. **Capture.** Tap the white shutter. The square becomes the crop, and the result appears automatically (you can switch that off in Settings). Drag the square to re-crop (this clears the answer), then *Analyse*. *New scan* starts the next fruit.
 4. **Torch.** The flashlight button appears only on phones whose browser exposes it (most Android Chrome; not iOS Safari as of writing — unverified).
@@ -73,7 +73,7 @@ Record your results in [VERIFICATION.md](VERIFICATION.md#2-device-checks-not-yet
 - [ ] Rear camera chosen by default; front/rear switch
 - [ ] Rotate the phone while scanning, then capture
 - [ ] 10 captures in a row (the camera indicator turns off after each capture or close)
-- [ ] Swipe up and down on the camera view: the page behind does not move and the browser toolbars stay put; after closing, *Start scanning* is on screen
+- [ ] Swipe up and down on the camera view: the page behind does not move and the browser toolbars stay put; after closing, *Scan an avocado* is on screen
 - [ ] VoiceOver (iOS) / TalkBack (Android): focus starts on the camera, swiping never reaches the page behind it, and after capture the answer is read first
 - [ ] Torch toggle (where shown)
 - [ ] Live scan latency in the debug overlay, and how warm the phone gets after 2 minutes

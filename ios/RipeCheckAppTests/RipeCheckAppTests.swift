@@ -21,7 +21,31 @@ final class RipeCheckAppTests: XCTestCase {
             return XCTFail("Standard mode without released model must resolve to .unavailable, got \(analysis.outcome)")
         }
         XCTAssertEqual(reason, .noModel)
-        XCTAssertEqual(PlainResult.make(from: analysis.outcome).headline, "No ripeness model yet")
+        XCTAssertEqual(PlainResult.make(from: analysis.outcome).headline, "RipeCheck doesn't rate ripeness")
+
+        // The result sheet leads with these two, so a scan without a model still says something useful.
+        XCTAssertEqual(PhotoCheckSummary.make(from: analysis.quality).headline, "Clear photo")
+        XCTAssertNotNil(analysis.color)
+    }
+
+    /// App Store Connect rejects an upload without this file, and a missing target membership is
+    /// invisible until then.
+    func testPublicAppBundlesItsPrivacyManifestAndTargetsIPhoneOnly() throws {
+        let url = try XCTUnwrap(
+            Bundle.main.url(forResource: "PrivacyInfo", withExtension: "xcprivacy"),
+            "PrivacyInfo.xcprivacy is not in the RipeCheck target's resources"
+        )
+        let manifest = try XCTUnwrap(
+            PropertyListSerialization.propertyList(from: Data(contentsOf: url), format: nil) as? [String: Any]
+        )
+        XCTAssertEqual(manifest["NSPrivacyTracking"] as? Bool, false)
+        XCTAssertEqual((manifest["NSPrivacyCollectedDataTypes"] as? [Any])?.count, 0)
+        let accessed = try XCTUnwrap(manifest["NSPrivacyAccessedAPITypes"] as? [[String: Any]])
+        XCTAssertEqual(
+            accessed.compactMap { $0["NSPrivacyAccessedAPIType"] as? String },
+            ["NSPrivacyAccessedAPICategoryFileTimestamp"]
+        )
+        XCTAssertEqual(Bundle.main.infoDictionary?["UIDeviceFamily"] as? [Int], [1])
     }
 
     func testBundledFrauncesDisplayFontIsRegistered() {

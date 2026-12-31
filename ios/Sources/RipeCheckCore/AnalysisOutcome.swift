@@ -301,7 +301,8 @@ public enum OutcomeInterpreter {
     }
 }
 
-// MARK: - Shopper-facing plain wording (matches web/src/inference/plain.ts)
+// MARK: - Shopper-facing plain wording (matches web/src/inference/plain.ts, except the refusal:
+// the app states it as how the app behaves, because the photo check above it is the answer)
 
 public enum PlainResultTone: String, Equatable, Sendable {
     case go
@@ -337,8 +338,8 @@ public struct PlainResult: Equatable, Sendable {
         switch outcome {
         case .unavailable:
             return PlainResult(
-                headline: "No ripeness model yet",
-                advice: "RipeCheck won't guess without a validated model. Your photo stayed on this device.",
+                headline: "RipeCheck doesn't rate ripeness",
+                advice: "No model has met the accuracy bar we published, so the app says so instead of guessing. Your photo stayed on this device.",
                 tone: .none,
                 provenanceBadge: nil,
                 qualityOverride: false
