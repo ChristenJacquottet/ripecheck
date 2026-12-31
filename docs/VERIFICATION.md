@@ -1,5 +1,19 @@
 # Verification report
 
+## Release polish, 2026-12-30 (Windows, local)
+
+This change adds the landing privacy policy, share image and release-bar toy, and reworks the iOS result sheet, privacy manifests and TestFlight guide. It also refreshes the README, docs and screenshots. No model, gate, metric or web scanner code changed. Checked on Windows 11 on top of `3a52169`:
+
+- **CI counts.** The [run on `3a52169`](https://github.com/ChristenJacquottet/ripecheck/actions/runs/52026507083) passed **226** web unit, **52** Chromium and **215** Python tests, plus the synthetic pipeline.
+- **`web/`:** `npm run check` passes (**226** unit tests, 24 files). `npm run e2e`: **52 passed, 1 skipped**. `npm run e2e:webkit`: **32 passed, 4 skipped**. `npm run e2e:screenshots` regenerated `docs/screenshots/`, and each picture was looked at.
+- **`landing/`:** lint and the production build pass. In Chromium, `/` and `/privacy` showed no console errors, sideways overflow or outside requests at eight window sizes from 320 to 1512 px wide. The release bar flips its verdict between 0.688 (refused) and 0.687 (passed), and was moved by mouse, touch and keyboard.
+- **`ios/`, partial.** This PC has no Xcode, so no app target was compiled.
+  - Swift 6.2 in a Linux container parsed all 33 Swift files, with and without `FIELD_COLLECTOR`. This checks syntax, not types.
+  - The Foundation-only part of `RipeCheckCore` was compiled there, and its 12 tests pass: 8 golden-vector and 4 new photo-report tests.
+  - `project.pbxproj` was parsed by a strict script and by the `pbxproj` library. IDs are unique, every reference resolves, and each privacy manifest is in its own target only.
+
+Not run: the full Swift suite (**52** tests: 46 in the package, 6 in the app), an Xcode build, *Validate App*, VoiceOver, and any physical phone. **The iOS app awaits its first run on a physical iPhone**, from the owner's MacBook Pro. The steps are in [`ios/TESTFLIGHT.md`](../ios/TESTFLIGHT.md).
+
 ## Public release preparation, 2026-12-23 (Windows, local)
 
 This change edits docs and contributor rules and removes the attribution-stripping workflow, hook and script. No app, model, gate or metric changed. Checked on Windows 11 (Node 24.14.1, Python 3.13.18, CPU torch) on top of `5957737`:

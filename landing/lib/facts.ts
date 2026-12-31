@@ -200,6 +200,18 @@ export interface StageGuideItem {
 export const sampleUrl = (id: StageId) => `${WEB_SCANNER_URL}/?sample=${id}`;
 
 /**
+ * Where laptops go. The scanner's bare address shows them a phone QR code, while a sample link
+ * skips it and opens straight on a finished scan.
+ */
+export const WEB_SCANNER_SAMPLE_URL = sampleUrl("ripe");
+
+/** Public source repository (MIT). */
+export const REPO_URL = "https://github.com/ChristenJacquottet/ripecheck";
+/** Support and privacy contact, also linked from the iPhone app's settings. */
+export const CONTACT_EMAIL = "info@christenjacquottet.com";
+export const PRIVACY_POLICY_PATH = "/privacy";
+
+/**
  * The four-stage guide. Photos are editorial studio renders; tips are general kitchen
  * knowledge, never RipeCheck output. Each sample link ends in the scanner's honest
  * "No ripeness model yet" state today.
@@ -249,10 +261,7 @@ export const STAGE_GUIDE: readonly StageGuideItem[] = [
 
 export const KITCHEN_TIP_LABEL = "General kitchen tip, not a RipeCheck result";
 
-/**
- * All evidence links route through one map. Because the GitHub repository is currently private,
- * every link resolves to an on-site /evidence section so no visitor hits a 404.
- */
+/** All evidence links route through one map, to the on-site record of the committed reports. */
 export const EVIDENCE = {
   overview: "/evidence",
   lighting: "/evidence#lighting",
@@ -271,33 +280,33 @@ export const BRAND = {
     value: "An on-device avocado camera that refuses to guess.",
     label: "Project promise",
     status: "VERIFIED",
-    source: "README.md:5",
+    source: "README.md, introduction",
   } satisfies Fact,
   lead: {
     value:
       "The camera, crop, quality check and model all run in your browser, and the page is not allowed to send a pixel anywhere. A ripeness model may only answer after it passes a release gate on real fruit. None has, so today it says so.",
     label: "Architecture and refusal summary",
     status: "VERIFIED",
-    source: "README.md:7",
+    source: "README.md, introduction and Privacy architecture",
   } satisfies Fact,
   safetyNotice: {
     value: "Research prototype. Not a food-quality or safety tool. No photo is uploaded.",
     label: "Safety disclaimer",
     status: "VERIFIED",
-    source: "README.md:32, 78",
+    source: "README.md, What is missing and Privacy architecture",
   } satisfies Fact,
   datasetCredit: {
     value:
       "Dataset: Xavier, Rodrigues and Silva (2024), 'Hass' Avocado Ripening Photographic Dataset, CC\u00a0BY\u00a04.0.",
     label: "Third-party training data attribution",
     status: "VERIFIED",
-    source: "README.md:200",
+    source: "README.md, Provenance and licence",
   } satisfies Fact,
   licence: {
     value: "MIT © 2026 Christen Jacquottet",
     label: "Code licence",
     status: "VERIFIED",
-    source: "README.md:202",
+    source: "LICENSE",
   } satisfies Fact,
 } as const;
 
@@ -327,7 +336,7 @@ export const PLATFORMS = {
     value: "30–60 avocados",
     label: "Planned phone field set",
     status: "PLANNED" as const,
-    source: "README.md:172",
+    source: "README.md, Roadmap",
     caveat: "Daily scans on real phones with gentle-pressure and cut checks.",
   },
 } as const;
@@ -447,7 +456,7 @@ export const LIGHTING_META = {
       "All-scored macro recall, four stages. Out-of-fold development data, 9,518 studio photos of 277 fruit. Store light = the same photos with a warm cast, −0.5 EV, JPEG quality 60. Synthetic, not phone evidence.",
     label: "Fig. 1 provenance caption",
     status: "VERIFIED" as const,
-    source: "README.md:56, docs/RESEARCH.md:13, 181-187",
+    source: "README.md, What the research found; docs/RESEARCH.md",
   },
   constantClass: 0.25,
 } as const;
@@ -493,14 +502,27 @@ export const GATE = {
   shaShort: "dc10c00d…63bb",
   cohortNote: "Tested once, on 5,192 held-out studio photos of 201 fruit.",
   status: "VERIFIED" as const,
-  source: "README.md:64-74, docs/reports/2026-11-04-hass-v1-evaluation.json",
+  source: "README.md, release gate table; docs/reports/2026-11-04-hass-v1-evaluation.json",
   /** Full 10-criterion release gate record for /evidence#gate. */
   allCriteria: GATE_ALL_CRITERIA,
   ledger: [
-    { key: "Looks", value: "2 of 3 studio test looks spent", status: "VERIFIED" as const, source: "README.md:74" },
-    { key: "Phones", value: "0 phone photos scored", status: "VERIFIED" as const, source: "README.md:29, 74" },
-    { key: "Devices", value: "physical-phone checks not yet run", status: "VERIFIED" as const, source: "README.md:30, docs/VERIFICATION.md:247" },
+    { key: "Looks", value: "2 of 3 studio test looks spent", status: "VERIFIED" as const, source: "README.md, The judgement calls" },
+    { key: "Phones", value: "0 phone photos scored", status: "VERIFIED" as const, source: "README.md, What is missing" },
+    { key: "Devices", value: "physical-phone checks not yet run", status: "VERIFIED" as const, source: "README.md, What is missing; docs/VERIFICATION.md section 2" },
   ] as const,
+} as const;
+
+/**
+ * The one criterion the home page lets visitors play with. The gate reads the low end of the
+ * 95% interval, so a mean above the bar is not enough.
+ */
+export const RECALL_GATE = {
+  mean: 0.703,
+  ciLow: 0.687,
+  ciHigh: 0.717,
+  threshold: 0.7,
+  status: "VERIFIED" as const,
+  source: "README.md, release gate table; docs/reports/2026-11-04-hass-v1-evaluation.json",
 } as const;
 
 /** Exact served Content-Security-Policy from web/vite.config.ts:32-43 (web scanner production build). */
@@ -528,14 +550,14 @@ export const CHECKED_BENTO = {
     statusMismatches: "0",
     caveat: "Run 2026-11-04 on the main-thread path. The worker path is covered by bit-identical tensor tests.",
     status: "VERIFIED" as const,
-    source: "README.md:92, docs/VERIFICATION.md:29",
+    source: "README.md, Browser = training; docs/VERIFICATION.md",
   },
   goldenVectors: {
     value: "5e-15",
     label: "TypeScript ↔ Python preprocessing",
     note: "Largest difference on shared golden vectors (ripecheck-preprocess-v1).",
     status: "VERIFIED" as const,
-    source: "README.md:91, contracts/golden/",
+    source: "README.md, Browser = training; contracts/golden/",
   },
   csp: {
     value: WEB_SCANNER_CSP,
@@ -543,19 +565,19 @@ export const CHECKED_BENTO = {
     label: "Web scanner production CSP",
     note: "The inference worker boots from a blob: module so the page's policy binds it. A test calls fetch() to another origin inside the live worker and asserts the violation.",
     status: "VERIFIED" as const,
-    source: "web/vite.config.ts:32-43, README.md:80-81",
+    source: "web/vite.config.ts; README.md, Privacy architecture",
   },
   tests: {
-    value: "189 · 45 · 163",
-    unit: 189,
-    browser: 45,
-    python: 163,
-    webkit: 28,
-    webkitSkipped: 2,
+    value: "226 · 52 · 215",
+    unit: 226,
+    browser: 52,
+    python: 215,
+    webkit: 32,
+    webkitSkipped: 4,
     label: "Automated checks",
     note: "Unit, browser (Chromium) and Python tests.",
     status: "VERIFIED" as const,
-    source: "docs/ROADMAP.md:67, docs/VERIFICATION.md:7-24",
+    source: "docs/ROADMAP.md section 4, docs/VERIFICATION.md 2026-12-30",
   },
 } as const;
 
@@ -594,13 +616,13 @@ export const FAQ_ITEMS: readonly FaqItem[] = [
     q: "Will it tell me if my avocado is ripe?",
     a: "Not yet. No ripeness model has passed our tests, so the scanner ends in “No ripeness model yet” instead of guessing. You can still try the real camera, crop and photo check today, or run one of the built-in drawn samples.",
     status: "VERIFIED",
-    source: "README.md:7, 28, 42-46",
+    source: "README.md, introduction and Run it locally",
   },
   {
     q: "Where do my photos go?",
     a: "Nowhere. The camera, crop, photo check and model all run in your browser. The web scanner’s security policy (connect-src 'self') stops the page from sending a pixel to anyone else.",
     status: "VERIFIED",
-    source: "README.md:78-83, web/vite.config.ts:32-43",
+    source: "README.md, Privacy architecture; web/vite.config.ts",
   },
   {
     q: "Do I need an account or an app?",
@@ -612,13 +634,13 @@ export const FAQ_ITEMS: readonly FaqItem[] = [
     q: "Why won’t it just guess?",
     a: "Our best model so far was trained and tested on studio photos, and it did not pass the release gate. No phone photos have been scored yet. A camera that guesses anyway would be easy to build and hard to trust, so RipeCheck tells you plainly instead.",
     status: "VERIFIED",
-    source: "README.md:29-30, 64-74",
+    source: "README.md, release gate table and What is missing",
   },
   {
     q: "Is this food-safety advice?",
     a: "No. RipeCheck is a research prototype, not a food-quality or food-safety tool. Always look at, feel and smell the fruit yourself.",
     status: "VERIFIED",
-    source: "README.md:32, web/src/ui/ShopperResult.tsx:52",
+    source: "README.md, What is missing; web/src/ui/ShopperResult.tsx",
   },
 ] as const;
 

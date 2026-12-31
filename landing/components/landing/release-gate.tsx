@@ -12,7 +12,7 @@ const FAILED = GATE.allCriteria.filter((item) => !item.pass);
  */
 export function ReleaseGate() {
   return (
-    <section id="gate" aria-labelledby="gate-title" className="fit on-skin bg-skin text-paper max-lg:pb-[calc(var(--slant)+4rem)] max-lg:pt-20 lg:pb-[calc(var(--slant)+var(--fit-pad))]">
+    <section id="gate" aria-labelledby="gate-title" className="fit on-skin bg-skin text-paper max-lg:pb-12 max-lg:pt-20">
       <div className={CONTAINER}>
         <h2 id="gate-title" className="text-[clamp(2.5rem,min(4.6vw,7.4svh),3.75rem)]">
           Our model passed {PASSED.length} of {GATE.totalCount} tests.

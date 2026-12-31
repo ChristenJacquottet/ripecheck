@@ -15,7 +15,7 @@ This document is the spec. Status markers:
 
 ```mermaid
 flowchart TD
-    A["Start screen<br/>3 steps + privacy"] -->|Start scanning| B["Permission prompt"]
+    A["Start screen<br/>Point at one avocado"] -->|Scan an avocado| B["Permission prompt"]
     B -->|denied / no camera| U["Camera unavailable → Upload photo"]
     B --> C["Full-screen scanner<br/>square = analysed area"]
     C --> Q{"Photo quality OK?"}
@@ -31,7 +31,7 @@ flowchart TD
 
 | Step | What the user sees | Status |
 | --- | --- | --- |
-| **Start** | "Is it ready yet?": three steps (Point · Hold steady · Get a plain answer), *Start scanning* and *Upload photo*. Privacy and decision principles beside it. No blocking first-run modal. When no validated model is available (default mode), a note says so **before** the first scan, so "No ripeness model yet" is never a surprise. | ✅ |
+| **Start** | "Point at one avocado" inside a dark viewfinder, with *On-device · never uploaded* above it. *Scan an avocado* sits at the bottom, between upload and camera-flip buttons. On a laptop, a QR code for the phone comes first, with *Continue on desktop anyway*; sample links skip it. No blocking first-run modal. When no validated model is available (default mode), a note says so **before** the first scan, so "No ripeness model yet" is never a surprise. | ✅ |
 | **Permission** | "Waiting for camera permission…" with *Cancel* / *Upload*. Denial leads to *Camera unavailable* with *Upload a photo instead* / *Start over*. A camera that fails to start shows "The camera didn't start" with *Try the camera again* / *Upload photo*. | ✅ |
 | **Scanner** | Rear camera, full screen on phones. Rounded square with corner brackets; only the pixels inside it are analysed. Torch where supported, front/rear switch, upload, settings. | ✅ |
 | **Live reading** | Chip under the square: stage + %, always tagged *Simulated*, *Unvalidated* or *Estimate*. Brackets turn green when steady. | ✅ |
@@ -70,7 +70,7 @@ Every answer from a model carries its tag (*Simulated*, *Unvalidated* or *Estima
   - focus moves into it on open;
   - the page behind is `inert` and does not scroll;
   - Escape cancels the scan, unless the settings sheet is open.
-- When a step change removes the focused control, focus goes to the next step's main control: *Start scanning*, *Analyse*, the answer headline, or the error's primary action. Focus the user placed elsewhere is never moved. These rules are guarded by e2e tests at 320 × 568.
+- When a step change removes the focused control, focus goes to the next step's main control: *Scan an avocado*, *Analyse*, the answer headline, or the error's primary action. Focus the user placed elsewhere is never moved. These rules are guarded by e2e tests at 320 × 568.
 - The live scanner announces changes of meaning (hint, stage, status) through one polite status region, never the percentage that updates several times a second.
 
 ## Heuristics that need field data
@@ -113,7 +113,7 @@ All of these are visible in the debug overlay and result details so they can be 
 
 ## Measures of a good experience (to collect on real phones)
 
-- Time from *Start scanning* to answer, and how often it ends in "Hard to tell".
+- Time from *Scan an avocado* to answer, and how often it ends in "Hard to tell".
 - Auto-captures on a poor frame (false locks), and manual captures because auto never fired.
 - Abandonment at the permission prompt.
 - Live-scan latency and the phone's temperature after 2 minutes (debug overlay).

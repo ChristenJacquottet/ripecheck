@@ -22,6 +22,7 @@
 		A100000F0000000000000001 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = B100000F0000000000000001 /* Assets.xcassets */; };
 		A10000110000000000000001 /* Fraunces-Variable.ttf in Resources */ = {isa = PBXBuildFile; fileRef = B10000140000000000000001 /* Fraunces-Variable.ttf */; };
 		A10000120000000000000001 /* OFL.txt in Resources */ = {isa = PBXBuildFile; fileRef = B10000150000000000000001 /* OFL.txt */; };
+		A10000160000000000000001 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = B10000160000000000000001 /* PrivacyInfo.xcprivacy */; };
 		A10000100000000000000001 /* RipeCheckCore in Frameworks */ = {isa = PBXBuildFile; productRef = E10000010000000000000001 /* RipeCheckCore */; };
 
 		/* Private owner RipeCheckFieldCollector target sources (defines FIELD_COLLECTOR) */
@@ -42,6 +43,7 @@
 		A200000F0000000000000001 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = B100000F0000000000000001 /* Assets.xcassets */; };
 		A20000120000000000000001 /* Fraunces-Variable.ttf in Resources */ = {isa = PBXBuildFile; fileRef = B10000140000000000000001 /* Fraunces-Variable.ttf */; };
 		A20000130000000000000001 /* OFL.txt in Resources */ = {isa = PBXBuildFile; fileRef = B10000150000000000000001 /* OFL.txt */; };
+		A20000160000000000000001 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = B10000170000000000000001 /* PrivacyInfo.xcprivacy */; };
 		A20000100000000000000001 /* RipeCheckCore in Frameworks */ = {isa = PBXBuildFile; productRef = E10000030000000000000001 /* RipeCheckCore */; };
 		A20000110000000000000001 /* RipeCheckFieldCollectorCore in Frameworks */ = {isa = PBXBuildFile; productRef = E10000040000000000000001 /* RipeCheckFieldCollectorCore */; };
 
@@ -80,6 +82,8 @@
 		B10000150000000000000001 /* OFL.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = OFL.txt; sourceTree = "<group>"; };
 		B10000100000000000000001 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		B10000120000000000000001 /* Info-FieldCollector.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "Info-FieldCollector.plist"; sourceTree = "<group>"; };
+		B10000160000000000000001 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		B10000170000000000000001 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		B10000110000000000000001 /* RipeCheck.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = RipeCheck.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		B10000130000000000000001 /* RipeCheckFieldCollector.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = RipeCheckFieldCollector.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		B10000200000000000000001 /* RipeCheckAppTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RipeCheckAppTests.swift; sourceTree = "<group>"; };
@@ -119,6 +123,7 @@
 			isa = PBXGroup;
 			children = (
 				G10000020000000000000001 /* RipeCheckApp */,
+				G100000B0000000000000001 /* FieldCollectorApp */,
 				G10000070000000000000001 /* RipeCheckAppTests */,
 				G10000080000000000000001 /* Products */,
 			);
@@ -129,6 +134,7 @@
 			children = (
 				B10000100000000000000001 /* Info.plist */,
 				B10000120000000000000001 /* Info-FieldCollector.plist */,
+				B10000160000000000000001 /* PrivacyInfo.xcprivacy */,
 				B100000F0000000000000001 /* Assets.xcassets */,
 				G10000090000000000000001 /* Resources */,
 				G10000030000000000000001 /* Theme */,
@@ -137,6 +143,14 @@
 				G10000060000000000000001 /* Views */,
 			);
 			path = RipeCheckApp;
+			sourceTree = "<group>";
+		};
+		G100000B0000000000000001 /* FieldCollectorApp */ = {
+			isa = PBXGroup;
+			children = (
+				B10000170000000000000001 /* PrivacyInfo.xcprivacy */,
+			);
+			path = FieldCollectorApp;
 			sourceTree = "<group>";
 		};
 		G10000030000000000000001 /* Theme */ = {
@@ -339,6 +353,7 @@
 				A100000F0000000000000001 /* Assets.xcassets in Resources */,
 				A10000110000000000000001 /* Fraunces-Variable.ttf in Resources */,
 				A10000120000000000000001 /* OFL.txt in Resources */,
+				A10000160000000000000001 /* PrivacyInfo.xcprivacy in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -349,6 +364,7 @@
 				A200000F0000000000000001 /* Assets.xcassets in Resources */,
 				A20000120000000000000001 /* Fraunces-Variable.ttf in Resources */,
 				A20000130000000000000001 /* OFL.txt in Resources */,
+				A20000160000000000000001 /* PrivacyInfo.xcprivacy in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -474,7 +490,7 @@
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
 				SUPPORTS_MACCATALYST = NO;
 				SWIFT_EMIT_LOC_STRINGS = YES;
-				TARGETED_DEVICE_FAMILY = "1,2";
+				TARGETED_DEVICE_FAMILY = 1;
 			};
 			name = Debug;
 		};
@@ -499,7 +515,7 @@
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
 				SUPPORTS_MACCATALYST = NO;
 				SWIFT_EMIT_LOC_STRINGS = YES;
-				TARGETED_DEVICE_FAMILY = "1,2";
+				TARGETED_DEVICE_FAMILY = 1;
 			};
 			name = Release;
 		};

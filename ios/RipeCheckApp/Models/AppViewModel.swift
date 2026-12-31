@@ -33,6 +33,7 @@ struct CompletedAnalysis: Identifiable {
     let imageSize: PixelSize
     let outcome: AnalysisOutcome
     let quality: QualityResult
+    let color: ColorReadout?
     let exif: CaptureEXIFTelemetry
     let origin: CaptureOrigin
     let appMode: AppMode
@@ -237,6 +238,7 @@ final class AppViewModel: ObservableObject {
             return
         }
         let quality = PhotoQuality.assess(rgba, crop: crop)
+        let color = ColorReadout.measure(rgba, crop: crop)
         let t0 = CACurrentMediaTime()
         let outcome = await engine.analyze(image: rgba, crop: crop)
         let latencyMs = (CACurrentMediaTime() - t0) * 1000.0
@@ -248,6 +250,7 @@ final class AppViewModel: ObservableObject {
             imageSize: PixelSize(width: rgba.width, height: rgba.height),
             outcome: outcome,
             quality: quality,
+            color: color,
             exif: CaptureEXIFTelemetry(cameraPosition: "procedural-sample"),
             origin: .proceduralSample(spec),
             appMode: appMode,
@@ -263,6 +266,7 @@ final class AppViewModel: ObservableObject {
             imageSize: PixelSize(width: rgba.width, height: rgba.height),
             outcome: outcome,
             quality: quality,
+            color: color,
             exif: CaptureEXIFTelemetry(cameraPosition: "procedural-sample"),
             origin: .proceduralSample(spec),
             appMode: appMode,
@@ -310,6 +314,7 @@ final class AppViewModel: ObservableObject {
         )) ?? CropRect(x: 0, y: 0, width: min(rgba.width, rgba.height), height: min(rgba.width, rgba.height))
 
         let quality = PhotoQuality.assess(rgba, crop: clampedCrop)
+        let color = ColorReadout.measure(rgba, crop: clampedCrop)
         let t0 = CACurrentMediaTime()
         let outcome = await engine.analyze(image: rgba, crop: clampedCrop)
         let latencyMs = (CACurrentMediaTime() - t0) * 1000.0
@@ -321,6 +326,7 @@ final class AppViewModel: ObservableObject {
             imageSize: PixelSize(width: rgba.width, height: rgba.height),
             outcome: outcome,
             quality: quality,
+            color: color,
             exif: exif,
             origin: origin,
             appMode: appMode,
@@ -336,6 +342,7 @@ final class AppViewModel: ObservableObject {
             imageSize: PixelSize(width: rgba.width, height: rgba.height),
             outcome: outcome,
             quality: quality,
+            color: color,
             exif: exif,
             origin: origin,
             appMode: appMode,

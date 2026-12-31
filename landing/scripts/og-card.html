@@ -1,0 +1,82 @@
+<!doctype html>
+<!--
+  Social card for shared links: the Check-Pit mark and one sentence, in the site's own type and
+  colours. Type only, because the project has no real avocado photo to show yet.
+
+  public/og.png is a screenshot of this page at 1200 x 630. Run `npm ci` in web/ first (it holds the
+  fonts), then from landing/:
+    npx playwright screenshot --viewport-size=1200,630 scripts/og-card.html public/og.png
+  GitHub's social preview uses the same page at 1280 x 640.
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>RipeCheck social card</title>
+    <style>
+      @font-face {
+        font-family: "Fraunces";
+        src: url("../../web/node_modules/@fontsource-variable/fraunces/files/fraunces-latin-wght-normal.woff2") format("woff2");
+        font-weight: 100 900;
+      }
+      @font-face {
+        font-family: "Geist";
+        src: url("../../web/node_modules/@fontsource-variable/geist/files/geist-latin-wght-normal.woff2") format("woff2");
+        font-weight: 100 900;
+      }
+      * {
+        margin: 0;
+        box-sizing: border-box;
+      }
+      body {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        height: 100vh;
+        overflow: hidden;
+        padding: 60px 72px 56px;
+        border-bottom: 12px solid #c8e66a;
+        background: #0b100b;
+        color: #fbf8f0;
+      }
+      .name {
+        font: 600 44px/1 "Fraunces";
+        letter-spacing: -0.025em;
+      }
+      h1 {
+        white-space: nowrap;
+        font: 600 91px/1 "Fraunces";
+        letter-spacing: -0.04em;
+      }
+      h1 em {
+        color: #c8e66a;
+        font-style: normal;
+      }
+      .facts {
+        color: #d5e3cf;
+        font: 500 27px/1.2 "Geist";
+      }
+      svg {
+        position: absolute;
+        right: -70px;
+        top: 50%;
+        width: 600px;
+        height: 600px;
+        color: #c8e66a;
+        transform: translateY(-50%);
+      }
+    </style>
+  </head>
+  <body>
+    <svg viewBox="0 0 100 100" aria-hidden="true">
+      <mask id="cut" maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="100">
+        <path fill="#fff" d="M32.86 17.83A18.33 18.33 0 0 1 67.14 17.83L79.71 50.95A31.78 31.78 0 1 1 20.29 50.95Z" />
+        <path d="M11.94 42.49L40.22 70.78L84.96 4.45" fill="none" stroke="#000" stroke-width="7" stroke-linejoin="miter" stroke-miterlimit="10" />
+      </mask>
+      <path mask="url(#cut)" fill="currentColor" d="M32.86 17.83A18.33 18.33 0 0 1 67.14 17.83L79.71 50.95A31.78 31.78 0 1 1 20.29 50.95Z" />
+    </svg>
+    <p class="name">RipeCheck</p>
+    <h1>An avocado<br />camera that<br /><em>refuses to guess</em></h1>
+    <p class="facts">Runs on your device. Uploads nothing.</p>
+  </body>
+</html>

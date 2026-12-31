@@ -11,6 +11,7 @@ import {
   LIGHTING_FULL_TABLE,
   LIGHTING_META,
   PLATFORMS,
+  REPO_URL,
   WEB_SCANNER_CSP_DIRECTIVES,
 } from "@/lib/facts";
 import { CONTAINER } from "@/lib/layout";
@@ -72,9 +73,8 @@ function Interval({ value, ci }: { value: number; ci: readonly [number, number] 
 }
 
 /**
- * On-site evidence record, so every claim on the landing page resolves while the source
- * repository is private. Numbers come from lib/facts.ts, which names the committed report
- * behind each one.
+ * On-site evidence record behind every claim on the landing page. Numbers come from
+ * lib/facts.ts, which names the committed report behind each one.
  */
 export default function EvidencePage() {
   const parity = [
@@ -112,6 +112,11 @@ export default function EvidencePage() {
           <p className="mt-6 max-w-[42rem] text-[1.1875rem] leading-[1.5]">
             All accuracy and lighting figures come from studio photographs taken with one Canon EOS
             60D in a lightbox, Hass avocados only. No phone photos have been scored yet.
+            The reports named below are in the{" "}
+            <a href={REPO_URL} rel="noreferrer" className="link text-market">
+              public repository
+            </a>
+            .
           </p>
           <nav aria-label="On this page" className="mt-6">
             <ul className="flex flex-wrap gap-x-7">

@@ -2,3 +2,5 @@
 contracts/*.json text eol=lf
 contracts/golden/*.json text eol=lf
 docs/reports/*.json linguist-generated=true
+# Saved design studies, not product code: keep them out of the language bar.
+references/** linguist-documentation
