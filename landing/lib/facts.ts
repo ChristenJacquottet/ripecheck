@@ -207,6 +207,10 @@ export const WEB_SCANNER_SAMPLE_URL = sampleUrl("ripe");
 
 /** Public source repository (MIT). */
 export const REPO_URL = "https://github.com/ChristenJacquottet/ripecheck";
+/** A committed file on the default branch, so every figure can link to its own record. */
+export const repoFile = (path: string) => `${REPO_URL}/blob/main/${path}`;
+/** The native app's source folder. */
+export const IOS_SOURCE_URL = `${REPO_URL}/tree/main/ios`;
 /** Support and privacy contact, also linked from the iPhone app's settings. */
 export const CONTACT_EMAIL = "info@christenjacquottet.com";
 export const PRIVACY_POLICY_PATH = "/privacy";
@@ -266,6 +270,7 @@ export const EVIDENCE = {
   overview: "/evidence",
   lighting: "/evidence#lighting",
   gate: "/evidence#gate",
+  criteria: "/evidence#criteria",
   parity: "/evidence#parity",
   privacy: "/evidence#privacy",
   licence: "/evidence#licence",
@@ -319,7 +324,7 @@ export const PLATFORMS = {
     source: "Live HTTP 200 & CSP check 2026-12-17",
   },
   ios: {
-    value: "Native SwiftUI + Core ML app. In the repository; no TestFlight build, not run on a phone.",
+    value: "Native SwiftUI + Apple Vision + Core ML app. Open source in the repository; TestFlight prep in progress, not yet run on a physical iPhone.",
     label: "iOS app (TestFlight)",
     detail: "next",
     status: "PLANNED" as const,
@@ -462,6 +467,8 @@ export const LIGHTING_META = {
 } as const;
 
 export interface GateCriterion {
+  /** Joins the same rule across the two test looks. */
+  readonly id: string;
   readonly criterion: string;
   /** The same criterion in shopper's language, for the home page. */
   readonly plain: string;
@@ -474,18 +481,36 @@ export interface GateCriterion {
   readonly source: string;
 }
 
-/** Full 10-criterion release gate array mirrored from docs/reports/2026-11-04-hass-v1-evaluation.json. */
+/** Look 1: the full 10-criterion gate, mirrored from docs/reports/2026-11-04-hass-v1-evaluation.json. */
 const GATE_ALL_CRITERIA: readonly GateCriterion[] = [
-  { criterion: "Real (non-synthetic) data", plain: "Tested on real photos", result: "true", gate: "true", pass: true, status: "VERIFIED", source: "hass-v1-evaluation.json:188" },
-  { criterion: "Min test fruits per class", plain: "Enough fruit in every stage", result: "176", gate: "≥ 30", pass: true, status: "VERIFIED", source: "hass-v1-evaluation.json:194" },
-  { criterion: "Strict macro recall, CI95 low", plain: "Being right often enough", gap: "Counted cautiously, it gets 68.7% right across the four stages. It needs 70%.", result: "0.687", gate: "≥ 0.70", pass: false, status: "VERIFIED", source: "hass-v1-evaluation.json:200" },
-  { criterion: "Calibration error (ECE, covered)", plain: "Knowing how sure to be", gap: "Its confidence is off by 8.9 points on average. The most we allow is 8.", result: "0.089", gate: "≤ 0.08", pass: false, status: "VERIFIED", source: "hass-v1-evaluation.json:206" },
-  { criterion: "Coverage (answered vs Hard to tell)", plain: "Answers most of the time", result: "0.906", gate: "≥ 0.60", pass: true, status: "VERIFIED", source: "hass-v1-evaluation.json:212" },
-  { criterion: "Severe errors (2+ stages off)", plain: "Rarely two stages off", result: "0.000", gate: "≤ 0.05", pass: true, status: "VERIFIED", source: "hass-v1-evaluation.json:218" },
-  { criterion: "Browser ↔ Python argmax agreement", plain: "Browser gives the lab’s answer", result: "1.000", gate: "≥ 0.99", pass: true, status: "VERIFIED", source: "hass-v1-evaluation.json:224" },
-  { criterion: "Browser ↔ Python max |Δp|", plain: "And the lab’s confidence", result: "1.6e-5", gate: "≤ 0.02", pass: true, status: "VERIFIED", source: "hass-v1-evaluation.json:230" },
-  { criterion: "Δ strict macro recall vs colour baseline (CI95 low)", plain: "Beating a simple colour check", gap: "A much simpler check, based on colour alone, scored slightly higher.", result: "−0.030", gate: "> 0.0", pass: false, status: "VERIFIED", source: "hass-v1-evaluation.json:236" },
-  { criterion: "Test has an unseen capture session", plain: "Tested on an unseen photo session", result: "Tam", gate: "≥ 1", pass: true, status: "VERIFIED", source: "hass-v1-evaluation.json:242" },
+  { id: "real", criterion: "Real (non-synthetic) data", plain: "Tested on real photos", result: "true", gate: "true", pass: true, status: "VERIFIED", source: "hass-v1-evaluation.json:188" },
+  { id: "fruit", criterion: "Min test fruits per class", plain: "Enough fruit in every stage", result: "176", gate: "≥ 30", pass: true, status: "VERIFIED", source: "hass-v1-evaluation.json:194" },
+  { id: "recall", criterion: "Strict macro recall, CI95 low", plain: "Being right often enough", gap: "Counted cautiously, v1 gets 68.7% right across the four stages. The bar is 70%.", result: "0.687", gate: "≥ 0.70", pass: false, status: "VERIFIED", source: "hass-v1-evaluation.json:200" },
+  { id: "ece", criterion: "Calibration error (ECE, covered)", plain: "Knowing how sure to be", gap: "v1’s confidence is off by 8.9 points on average. The most we allow is 8.", result: "0.089", gate: "≤ 0.08", pass: false, status: "VERIFIED", source: "hass-v1-evaluation.json:206" },
+  { id: "coverage", criterion: "Coverage (answered vs Hard to tell)", plain: "Answers most of the time", result: "0.906", gate: "≥ 0.60", pass: true, status: "VERIFIED", source: "hass-v1-evaluation.json:212" },
+  { id: "severe", criterion: "Severe errors (2+ stages off)", plain: "Rarely two stages off", result: "0.000", gate: "≤ 0.05", pass: true, status: "VERIFIED", source: "hass-v1-evaluation.json:218" },
+  { id: "argmax", criterion: "Browser ↔ Python argmax agreement", plain: "Browser gives the lab’s answer", result: "1.000", gate: "≥ 0.99", pass: true, status: "VERIFIED", source: "hass-v1-evaluation.json:224" },
+  { id: "prob", criterion: "Browser ↔ Python max |Δp|", plain: "And the lab’s confidence", result: "1.6e-5", gate: "≤ 0.02", pass: true, status: "VERIFIED", source: "hass-v1-evaluation.json:230" },
+  { id: "baseline", criterion: "Δ strict macro recall vs colour baseline (CI95 low)", plain: "Beating a simple colour check", gap: "A much simpler check, based on colour alone, scored slightly higher than v1.", result: "−0.030", gate: "> 0.0", pass: false, status: "VERIFIED", source: "hass-v1-evaluation.json:236" },
+  { id: "session", criterion: "Test has an unseen capture session", plain: "Tested on an unseen photo session", result: "Tam", gate: "≥ 1", pass: true, status: "VERIFIED", source: "hass-v1-evaluation.json:242" },
+];
+
+/**
+ * Look 2: the same frozen model and test photos against a tougher comparison, mirrored from
+ * docs/reports/2026-11-04-strong-baseline-v1-evaluation.json. One rule is new, so it has 11.
+ */
+const LOOK_2_CRITERIA: readonly GateCriterion[] = [
+  { id: "real", criterion: "Real (non-synthetic) data", plain: "Tested on real photos", result: "true", gate: "true", pass: true, status: "VERIFIED", source: "strong-baseline-v1-evaluation.json:225" },
+  { id: "fruit", criterion: "Min test fruits per class", plain: "Enough fruit in every stage", result: "176", gate: "≥ 30", pass: true, status: "VERIFIED", source: "strong-baseline-v1-evaluation.json:231" },
+  { id: "recall", criterion: "Strict macro recall, CI95 low", plain: "Being right often enough", result: "0.687", gate: "≥ 0.70", pass: false, status: "VERIFIED", source: "strong-baseline-v1-evaluation.json:237" },
+  { id: "ece", criterion: "Calibration error (ECE, covered)", plain: "Knowing how sure to be", result: "0.089", gate: "≤ 0.08", pass: false, status: "VERIFIED", source: "strong-baseline-v1-evaluation.json:243" },
+  { id: "coverage", criterion: "Coverage (answered vs Hard to tell)", plain: "Answers most of the time", result: "0.906", gate: "≥ 0.60", pass: true, status: "VERIFIED", source: "strong-baseline-v1-evaluation.json:249" },
+  { id: "severe", criterion: "Severe errors (2+ stages off)", plain: "Rarely two stages off", result: "0.000", gate: "≤ 0.05", pass: true, status: "VERIFIED", source: "strong-baseline-v1-evaluation.json:255" },
+  { id: "argmax", criterion: "Browser ↔ Python argmax agreement", plain: "Browser gives the lab’s answer", result: "1.000", gate: "≥ 0.99", pass: true, status: "VERIFIED", source: "strong-baseline-v1-evaluation.json:261" },
+  { id: "prob", criterion: "Browser ↔ Python max |Δp|", plain: "And the lab’s confidence", result: "1.6e-5", gate: "≤ 0.02", pass: true, status: "VERIFIED", source: "strong-baseline-v1-evaluation.json:267" },
+  { id: "selection", criterion: "Strongest simple baseline chosen on development data", plain: "A fair opponent", result: "HGB", gate: "chosen before the test", pass: true, status: "VERIFIED", source: "strong-baseline-v1-evaluation.json:273" },
+  { id: "baseline", criterion: "Δ strict macro recall vs strongest simple baseline (CI95 low)", plain: "Beating the strongest simple model", result: "−0.050", gate: "> 0.0", pass: false, status: "VERIFIED", source: "strong-baseline-v1-evaluation.json:279" },
+  { id: "session", criterion: "Test has an unseen capture session", plain: "Tested on an unseen photo session", result: "Tam", gate: "≥ 1", pass: true, status: "VERIFIED", source: "strong-baseline-v1-evaluation.json:285" },
 ];
 
 const GATE_TOTAL_COUNT = GATE_ALL_CRITERIA.length;
@@ -524,6 +549,190 @@ export const RECALL_GATE = {
   status: "VERIFIED" as const,
   source: "README.md, release gate table; docs/reports/2026-11-04-hass-v1-evaluation.json",
 } as const;
+
+export interface GateLook {
+  readonly id: "look1" | "look2";
+  readonly name: string;
+  /** Who the model had to beat. */
+  readonly against: string;
+  readonly criteria: readonly GateCriterion[];
+  readonly report: string;
+}
+
+/** Both looks at the studio test set. Same model, same photos; only the comparison got harder. */
+export const GATE_LOOKS: readonly GateLook[] = [
+  {
+    id: "look1",
+    name: "Look 1",
+    against: "against colour alone",
+    criteria: GATE_ALL_CRITERIA,
+    report: "docs/reports/2026-11-04-hass-v1-evaluation.json",
+  },
+  {
+    id: "look2",
+    name: "Look 2",
+    against: "against the strongest simple model",
+    criteria: LOOK_2_CRITERIA,
+    report: "docs/reports/2026-11-04-strong-baseline-v1-evaluation.json",
+  },
+] as const;
+
+export interface MissReading {
+  readonly label: string;
+  readonly value: number;
+  /** 95% interval, where the report gives one. */
+  readonly ci?: readonly [number, number];
+}
+
+export interface GateMiss {
+  readonly id: string;
+  readonly title: string;
+  readonly observed: string;
+  readonly observedNote: string;
+  readonly needs: string;
+  readonly short: string;
+  readonly body: string;
+  /** Drawing only: axis range, the gate on it, and which side of the gate passes. */
+  readonly domain: readonly [number, number];
+  readonly gate: number;
+  readonly passes: "above" | "below";
+  readonly readings: readonly MissReading[];
+  readonly report: string;
+  readonly status: FactStatus;
+  readonly source: string;
+}
+
+/** Why v1 was refused, one card per missed criterion. Both looks missed the same three. */
+export const GATE_MISSES: readonly GateMiss[] = [
+  {
+    id: "recall",
+    title: "Recall",
+    observed: "0.687",
+    observedNote: "low end of the 95% interval",
+    needs: "0.70 or more",
+    short: "0.013 short",
+    body: "The average, 0.703, clears the bar. The gate reads the low end instead, because 201 avocados leave real doubt.",
+    domain: [0.67, 0.73],
+    gate: 0.7,
+    passes: "above",
+    readings: [{ label: "Both looks", value: 0.703, ci: [0.687, 0.717] }],
+    report: "docs/reports/2026-11-04-hass-v1-evaluation.json",
+    status: "VERIFIED",
+    source: "hass-v1-evaluation.json:200; README.md, release gate table",
+  },
+  {
+    id: "calibration",
+    title: "Calibration",
+    observed: "0.089",
+    observedNote: "expected calibration error",
+    needs: "0.08 or less",
+    short: "0.009 over",
+    body: "When v1 says how sure it is, it is off by 8.9 points on average. The most we allow is 8.",
+    domain: [0.06, 0.1],
+    gate: 0.08,
+    passes: "below",
+    readings: [{ label: "Both looks", value: 0.089 }],
+    report: "docs/reports/2026-11-04-hass-v1-evaluation.json",
+    status: "VERIFIED",
+    source: "hass-v1-evaluation.json:206; README.md, release gate table",
+  },
+  {
+    id: "baseline",
+    title: "Baseline",
+    observed: "−0.050",
+    observedNote: "low end of the gain, look 2",
+    needs: "above 0",
+    short: "No gain shown",
+    body: "Simpler models scored higher under the strict rule: by 0.015 for colour alone, and by 0.034 for colour plus texture.",
+    domain: [-0.06, 0.02],
+    gate: 0,
+    passes: "above",
+    readings: [
+      { label: "Look 1", value: -0.015, ci: [-0.03, 0] },
+      { label: "Look 2", value: -0.034, ci: [-0.05, -0.018] },
+    ],
+    report: "docs/reports/2026-11-04-strong-baseline-v1-evaluation.json",
+    status: "VERIFIED",
+    source: "README.md, release gate table; strong-baseline-v1-evaluation.json:279",
+  },
+] as const;
+
+/** Run after the result was known, so it is reported and it changes nothing. */
+export const EXPLORATORY_NOTE: Fact = {
+  value:
+    "If both models must answer every photo, v1 beats the strongest baseline by 0.018 (95% interval 0.002 to 0.034). We ran that comparison after seeing the result, so it is exploratory and the gate still fails.",
+  label: "Exploratory like-for-like comparison",
+  status: "VERIFIED",
+  source: "README.md, The judgement calls; docs/RESEARCH.md, Study 2",
+};
+
+/** Where every accuracy figure comes from, and what it cannot tell you. */
+export const DATASET = {
+  name: "'Hass' Avocado Ripening Photographic Dataset",
+  authors: "Xavier, Rodrigues and Silva (2024)",
+  url: "https://data.mendeley.com/datasets/3xd9n945v8/1",
+  licence: "CC\u00a0BY\u00a04.0",
+  photos: 14710,
+  fruit: 478,
+  splits: [
+    { id: "development", label: "Development", photos: 9518, fruit: 277, note: "training and model selection" },
+    { id: "test", label: "Held-out test", photos: 5192, fruit: 201, note: "opened for two looks out of three" },
+  ],
+  details: [
+    { term: "Camera", detail: "One Canon EOS 60D in a lightbox, white background" },
+    { term: "Labels", detail: "A five-point visual and touch index, mapped to four stages" },
+    { term: "Split", detail: "By whole avocado, so no fruit is in both sets" },
+    { term: "Limits", detail: "One studio and Hass only. It says little about a phone in a shop" },
+  ],
+  status: "VERIFIED" as const,
+  source: "docs/RESEARCH.md, Data; README.md, Provenance and licence",
+} as const;
+
+/** The held-out studio photos behind every headline number, written the way the pages print them. */
+export const TEST_SET = {
+  photos: DATASET.splits[1].photos.toLocaleString("en-US"),
+  fruit: DATASET.splits[1].fruit,
+} as const;
+
+export interface PlanStep {
+  readonly title: string;
+  readonly body: string;
+  readonly state: "Built" | "Next" | "Then";
+  readonly status: FactStatus;
+  readonly source: string;
+}
+
+/** The road to v2. Only the capture tools exist today: no phone photos have been collected. */
+export const V2_PLAN: readonly PlanStep[] = [
+  {
+    title: "Capture tools",
+    body: "Field test mode logs each scan on the phone. The import protocol is written.",
+    state: "Built",
+    status: "VERIFIED",
+    source: "README.md, What is missing and Field test mode",
+  },
+  {
+    title: "Real phone photos",
+    body: "30–60 avocados, scanned daily, each checked by gentle pressure and a cut.",
+    state: "Next",
+    status: "PLANNED",
+    source: "README.md, Roadmap 1; TODO.md section 1",
+  },
+  {
+    title: "Tune v2",
+    body: "Fine-tune on phone photos, then refit its confidence and its “Hard to tell” line.",
+    state: "Then",
+    status: "PLANNED",
+    source: "TODO.md section 1; README.md, Roadmap 3",
+  },
+  {
+    title: "Same gate",
+    body: "The bar stays put. Only a full pass on phone photos puts a model in the scanner.",
+    state: "Then",
+    status: "PLANNED",
+    source: "README.md, Roadmap 4",
+  },
+] as const;
 
 /** Exact served Content-Security-Policy from web/vite.config.ts:32-43 (web scanner production build). */
 export const WEB_SCANNER_CSP_DIRECTIVES = [
@@ -581,23 +790,26 @@ export const CHECKED_BENTO = {
   },
 } as const;
 
+/** The three checks. `chip` is what the little viewfinder says; the first two steps can change it. */
 export const HOW_IT_WORKS = [
   {
     title: "Line it up",
-    body: "Fit the avocado inside the square. Only the pixels inside it are looked at, right on your phone.",
+    body: "Auto-framing snaps into place. Only the square gets checked.",
+    chip: "Framed",
     status: "VERIFIED" as const,
-    source: "web/src/ui/CameraView.tsx, web/src/capture/",
+    source: "web/src/ui/CameraView.tsx, web/src/capture/; docs/ROADMAP.md section 2",
   },
   {
     title: "Too dark? Retake",
-    body: "Dark, glary or blurry photos get a nudge to try again, before anything else happens.",
-    hints: ["Too dark — find more light", "Too bright — avoid glare", "Hold still"],
+    body: "Dark, glary or blurry? You get a nudge, not a result.",
+    chip: "Too dark — find more light",
     status: "VERIFIED" as const,
     source: "web/src/capture/quality.ts",
   },
   {
     title: "Never a made-\u2060up answer", // word joiner: never break inside "made-up"
-    body: "You get a labelled estimate, “Hard to tell”, or “No ripeness model yet”. Today it is always the last one.",
+    body: "No proven model, no verdict. It says so, every time.",
+    chip: "No ripeness model yet",
     status: "VERIFIED" as const,
     source: "web/src/ui/ShopperResult.tsx, web/src/inference/plain.ts",
   },
@@ -610,13 +822,13 @@ export interface FaqItem {
   readonly source: string;
 }
 
-/** Five plain-language consumer questions for the home page. No metrics: those live on /evidence. */
+/** Five plain-language consumer questions for the home page. The metrics live on /evidence. */
 export const FAQ_ITEMS: readonly FaqItem[] = [
   {
     q: "Will it tell me if my avocado is ripe?",
-    a: "Not yet. No ripeness model has passed our tests, so the scanner ends in “No ripeness model yet” instead of guessing. You can still try the real camera, crop and photo check today, or run one of the built-in drawn samples.",
+    a: "Not yet, and it won’t bluff. v1 missed our release bar, so a finished scan says “No ripeness model yet” until a model earns the job. v2 is next, tuned on real phone photos. The camera, auto-\u2060framing and photo check are live today, with drawn samples if you have no avocado handy.",
     status: "VERIFIED",
-    source: "README.md, introduction and Run it locally",
+    source: "README.md, introduction, Roadmap and Run it; TODO.md section 1",
   },
   {
     q: "Where do my photos go?",
@@ -626,13 +838,15 @@ export const FAQ_ITEMS: readonly FaqItem[] = [
   },
   {
     q: "Do I need an account or an app?",
-    a: "No. Open the web scanner in Safari or Chrome on your phone: no account, nothing to install. A native iPhone app is in the works, but there is no TestFlight build yet.",
+    a: `No. Open the web scanner in Safari or Chrome on your phone: no account, nothing to install. Prefer native? The iPhone app is written in SwiftUI with Apple Vision and Core ML. ${
+      TESTFLIGHT_URL ? "It is open source and in beta on TestFlight." : "It is already open source and headed for TestFlight."
+    }`,
     status: "PLANNED",
     source: "ios/README.md; web app live at ripecheck-ashy.vercel.app",
   },
   {
     q: "Why won’t it just guess?",
-    a: "Our best model so far was trained and tested on studio photos, and it did not pass the release gate. No phone photos have been scored yet. A camera that guesses anyway would be easy to build and hard to trust, so RipeCheck tells you plainly instead.",
+    a: "Because a guess is easy to build and hard to trust. v1 was trained and tested on studio photos, and it did not clear every release test, so we did not ship it. The next model has to pass on real phone photos before it gets to answer, and none have been scored yet.",
     status: "VERIFIED",
     source: "README.md, release gate table and What is missing",
   },

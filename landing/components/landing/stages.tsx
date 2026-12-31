@@ -22,8 +22,8 @@ export function Stages() {
                 Four stages, one honest answer
               </h2>
               <p className="mt-4 max-w-[34rem] text-[1.125rem] leading-[1.5] text-moss">
-                Slide from firm to overripe. The avocado changes. The answer doesn&rsquo;t, because
-                no ripeness model has passed our tests yet.
+                Slide from firm to overripe. The avocado changes. The answer holds until a model has
+                earned the right to change it.
               </p>
             </>
           }

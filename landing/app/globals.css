@@ -50,8 +50,6 @@
 /* A laptop or desktop. Same query as DESKTOP_HANDOFF_QUERY in web/src/ui/DesktopHandoff.tsx, which
    decides who sees the scanner's phone QR code. */
 @custom-variant desk (@media (min-width: 900px) and (pointer: fine));
-/* Room to hold a whole section still while it plays. */
-@custom-variant pin (@media (min-width: 64rem) and (min-height: 38rem));
 @media (max-width: 640px) {
   :root {
     --slant: 7vw;
@@ -307,8 +305,11 @@
     outline-offset: 3px;
   }
 
-  /* Release bar: an invisible native slider over the whole chart, so the drawn bar can be dragged
-     from anywhere along its height. The thumb width must match THUMB in gate-bar.tsx. */
+  /* Release bar: an invisible native slider over the whole plot, so the drawn bar can be dragged
+     from anywhere along its height. gate-bar.tsx lays the drawing out from the same --thumb. */
+  .gate-plot {
+    --thumb: 3rem;
+  }
   .gate-input {
     appearance: none;
     position: absolute;
@@ -332,20 +333,100 @@
   }
   .gate-input::-webkit-slider-thumb {
     appearance: none;
-    width: 2.75rem;
+    width: var(--thumb);
     height: 100%;
   }
   .gate-input::-moz-range-thumb {
-    width: 2.75rem;
+    width: var(--thumb);
     height: 100%;
     border: 0;
   }
 
+  /* The drawn bar glides between steps and its handle presses in while it is held. */
+  .gate-move {
+    transition:
+      left 0.09s ease-out,
+      right 0.09s ease-out,
+      width 0.09s ease-out;
+  }
+  .gate-post .knob {
+    box-shadow: 0 4px 0 var(--color-skin);
+    transition:
+      transform 0.12s ease-out,
+      box-shadow 0.12s ease-out;
+  }
+  .gate-input:hover ~ .gate-post .knob {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 0 var(--color-skin);
+  }
+  .gate-input:active ~ .gate-post .knob {
+    transform: translateY(3px);
+    box-shadow: 0 1px 0 var(--color-skin);
+  }
+  .gate-input:focus-visible ~ .gate-post .knob {
+    outline: 3px solid var(--focus);
+    outline-offset: 3px;
+  }
+
+  /* The mark in the header and footer: the fruit tips on its base while the check is cut again. */
+  .lockup-mark {
+    transform-origin: 50% 85%;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .lockup-link:focus-visible .lockup-mark,
+    .lockup-link:active .lockup-mark {
+      animation: mark-tip 0.62s cubic-bezier(0.3, 0.7, 0.3, 1);
+    }
+    .lockup-link:focus-visible .check-cut,
+    .lockup-link:active .check-cut {
+      animation: mark-cut 0.42s 0.06s cubic-bezier(0.5, 0, 0.2, 1) backwards;
+    }
+    @media (hover: hover) {
+      .lockup-link:hover .lockup-mark {
+        animation: mark-tip 0.62s cubic-bezier(0.3, 0.7, 0.3, 1);
+      }
+      .lockup-link:hover .check-cut {
+        animation: mark-cut 0.42s 0.06s cubic-bezier(0.5, 0, 0.2, 1) backwards;
+      }
+    }
+  }
+
   @media (prefers-reduced-motion: reduce) {
     .btn,
-    .link {
+    .link,
+    .gate-move,
+    .gate-post .knob {
       transition: none;
     }
+  }
+}
+
+@keyframes mark-tip {
+  0% {
+    transform: none;
+  }
+  30% {
+    transform: rotate(-13deg) scale(1.1);
+  }
+  58% {
+    transform: rotate(8deg) scale(1.06);
+  }
+  80% {
+    transform: rotate(-3deg) scale(1.01);
+  }
+  100% {
+    transform: none;
+  }
+}
+/* The check's path is one unit long (pathLength in mark.tsx), so 1 is the whole stroke. */
+@keyframes mark-cut {
+  from {
+    stroke-dasharray: 1 1;
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dasharray: 1 1;
+    stroke-dashoffset: 0;
   }
 }
 
@@ -356,6 +437,19 @@
     animation: after-hero linear both;
     animation-timeline: scroll(root);
     animation-range: 28rem 34rem;
+  }
+}
+/* The link beside that button waits in the button's place, then steps aside for it. */
+@utility beside-after-hero {
+  @supports (animation-timeline: scroll()) {
+    animation: beside-after-hero linear both;
+    animation-timeline: scroll(root);
+    animation-range: 26rem 29rem;
+  }
+}
+@keyframes beside-after-hero {
+  from {
+    transform: translateX(5.625rem);
   }
 }
 @keyframes after-hero {

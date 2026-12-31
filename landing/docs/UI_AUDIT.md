@@ -3,6 +3,9 @@
 25 December 2026. Baseline is commit `e9e33f9`. This covers `landing/`, plus the places where a
 visitor crosses into `web/`. `ios/` was read for consistency and not changed.
 
+**Updated 31 December 2026:** a fifth pass changed "How it checks", the release bar, `/evidence` and the
+copy. It is described in [its own section](#fifth-pass-31-december-2026). Where the two differ, that section is current.
+
 ## Verdict on the baseline
 
 The writing was honest and the engineering was careful, but the page looked like a sticker kit and
@@ -131,6 +134,38 @@ Checked on the production build:
 - The QR code decodes to the `/get` address.
 - **Not run:** a physical phone, VoiceOver or another screen reader, and Firefox.
 
+## Fifth pass, 31 December 2026
+
+1. **The copy leads with the work.** v1 missed the bar, and v2 goes after real phone photos next. The site
+   does not say v2 is training, because no phone photos have been collected and no v2 run exists.
+2. **"How it checks" shows all three steps at once.** The section no longer holds still while you scroll.
+   Each picture is something to try: move the avocado, switch the light on, ask for an answer. On a phone the
+   section went from 852 to 722 px tall.
+3. **The release bar is a data card.** Average, low end and bar are printed as numbers above the plot, and the
+   verdict fills its own panel. The control is still a native slider. Labels move out of the bar's way.
+4. **`/evidence` is a dashboard.** It opens with the verdict, both test looks, and the photo counts, then one
+   chart per missed test, every criterion for both looks side by side, the road to v2, and the lighting result
+   as a chart. Each figure links to its report.
+5. **The iPhone app is described as what it is:** open source, built with SwiftUI, Apple Vision and Core ML,
+   and headed for TestFlight. The TestFlight button still appears only when `NEXT_PUBLIC_TESTFLIGHT_URL` is set.
+6. **Smaller things.** "Straight answers" has a line under it, GitHub is in the header at every size, and the
+   Check-Pit tips over and is cut again when its link is hovered or focused, unless reduced motion is on.
+
+Dashed still means "not earned yet". It is no longer used for the iPhone app on `/get`.
+
+Checked on the production build:
+
+- **Chromium** at eight window sizes from 320 by 568 to 1920 by 1080, on `/`, `/evidence`, `/get` and
+  `/privacy`: 0 px overflow. Every home section still fits a 1440 by 680 window.
+- The release bar works by mouse, touch and keyboard, and no label touches the bar or another label at any of
+  its 41 positions, at five widths. The moving square in step 1 stays clear of its labels at six sizes.
+- AA contrast for visible text on `/`, `/evidence` and `/get` at 1440 px. No console errors on any
+  page, and no outside requests from `/` or `/evidence`.
+- The logo animates on hover in Chromium and WebKit, on keyboard focus in Chromium, and stays still under
+  reduced motion.
+- The TestFlight button appears with a valid link and stays hidden with a wrong one or none.
+- **Not run:** a physical phone, a screen reader, and Firefox.
+
 ## Deferred (P2)
 
 1. **Real avocado photographs. This is the big one.** Replace the four stage renders, the hero
@@ -147,12 +182,13 @@ Checked on the production build:
 4. **Social card.** Done on 2026-12-30: `public/og.png`, type and the Check-Pit mark only, drawn by
    `scripts/og-card.html`. A real photograph can replace it later.
 5. **README pictures.** Done on 2026-12-30: `docs/screenshots/` was regenerated from the current scanner.
-6. **Which test record the site should cite.** The home page and `/evidence` quote
+6. **Which test record the site should cite.** Done on 2026-12-31: `/evidence` shows both looks side by side,
+   and the home page keeps look 1. The home page quotes
    `2026-11-04-hass-v1-evaluation.json`: 7 of 10. The later strong-baseline report judges the same model
    against a tougher comparison and an extra rule: 8 of 11. Both fail for the same three reasons.
 7. **Auto-framing and hands.** Three generated pictures were shown to the scanner as a camera feed. With
    an avocado held over a crate, it framed the bright hand and cut off the top of the avocado. In a full
    crate it did not lock at all. Worth testing with real phone photos before changing `autoFrame.ts`.
-8. **A chart for the lighting result** on `/evidence`, once phone data makes the comparison worth it.
+8. **A chart for the lighting result** on `/evidence`. Done on 2026-12-31, still marked as simulated light.
 
 `screenshots/archive/` keeps the previous captures, which predate the Check-Pit mark.

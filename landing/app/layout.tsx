@@ -20,7 +20,7 @@ const geist = Geist({
 
 const title = `${BRAND.name}: ripe yet? We’ll only say when we actually know.`;
 const description =
-  "Point your phone at an avocado. Everything runs on your device and no photo is uploaded. RipeCheck is a research prototype that says so plainly when it can’t answer.";
+  "An on-device avocado camera that refuses to guess. Auto-framing and the photo check are live today, no photo is uploaded, and a ripeness model ships only when it passes every release test.";
 
 /** Drawn by scripts/og-card.html. Type only: there is no real avocado photo to show yet. */
 const ogImage = {

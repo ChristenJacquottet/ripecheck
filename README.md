@@ -37,7 +37,7 @@
 
 <sub>Confidence intervals resample whole fruit, not photos, because photos of one avocado are correlated. ECE is a point estimate. The gate also checks that the data is real and that the look-2 baseline was chosen on development data only; both pass. Sources: [look 1](docs/reports/2026-11-04-hass-v1.md) ([JSON](docs/reports/2026-11-04-hass-v1-evaluation.json)), [look 2](docs/reports/2026-11-04-strong-baseline-v1.md) ([JSON](docs/reports/2026-11-04-strong-baseline-v1-evaluation.json)), [model card](docs/reports/2026-11-04-hass-v1-model-card.md), [gate config](ml/configs/release_gate.toml).</sub>
 
-The table combines both test looks, so it shows four misses. Counted separately, the model passed 7 of 10 criteria in look 1 and 8 of 11 in look 2, failing on recall, calibration and the baseline comparison each time. The live site quotes look 1.
+The table combines both test looks, so it shows four misses. Counted separately, the model passed 7 of 10 criteria in look 1 and 8 of 11 in look 2, failing on recall, calibration and the baseline comparison each time. On the live site, the home page quotes look 1 and the [evidence page](https://ripecheck-landing.vercel.app/evidence) shows both.
 
 **What "pre-registered" means here.** The thresholds were committed to the private development repository on 2026-11-03, US Central time (commits `8a67561` and significance rule `07bf06e`, predating this single-commit public export), before the first look at the test set on 2026-11-04. One rule changed after that look, and it got stricter: the model must now beat the *strongest* simple baseline, not just the colour histogram. That is why there are two baseline rows. The second look reused the same test set, so it is not independent evidence.
 

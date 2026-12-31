@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { IphoneLine, QrHandoff, ScanButton } from "@/components/landing/actions";
+import { IphoneCard, QrHandoff, ScanButton } from "@/components/landing/actions";
 import { CheckPit } from "@/components/landing/mark";
 import { CONTAINER } from "@/lib/layout";
 import { cn } from "@/lib/utils";
@@ -15,17 +15,17 @@ export function Closing() {
       <CheckPit className="pointer-events-none absolute -bottom-[16%] right-[-14%] hidden size-[42rem] text-lime md:block lg:right-[-2%]" />
       <div className={cn(CONTAINER, "relative")}>
         <CheckPit className="-ml-5 mb-6 size-32 text-lime md:hidden" />
-        <h2 id="close-title" className="max-w-[8ch] text-[clamp(3.25rem,min(8vw,12.5svh),6.5rem)] leading-[0.96] tracking-[-0.04em]">
+        <h2 id="close-title" className="max-w-[8ch] text-[clamp(3.25rem,min(8vw,14svh-1.5rem),6.5rem)] leading-[0.96] tracking-[-0.04em]">
           Go meet an avocado
         </h2>
-        <p className="mt-5 max-w-[28rem] text-[1.1875rem] leading-[1.5]">
-          Open the scanner, point it at the fruit bowl, and see how an honest camera behaves.
+        <p className="mt-5 max-w-[28rem] text-[1.1875rem] lg:mt-[clamp(0.625rem,2.2svh,1.25rem)] leading-[1.5]">
+          The scanner is live. Point it at the fruit bowl and see how an honest camera behaves.
         </p>
-        <div className="mt-7 flex flex-col sm:flex-row">
+        <div className="mt-7 flex flex-col sm:flex-row lg:mt-[clamp(1rem,3svh,1.75rem)]">
           <ScanButton className="btn-lime" />
         </div>
-        <QrHandoff className="mt-8" />
-        <IphoneLine className="mt-6 max-w-[28rem] text-[1rem]" />
+        <QrHandoff className="mt-[clamp(1.125rem,3.4svh,2rem)]" />
+        <IphoneCard className="mt-7 max-w-[28rem] lg:mt-[clamp(1rem,3svh,1.75rem)]" />
         <p className="mt-1 text-[1rem] lg:hidden">
           <Link href="/get" className="link inline-flex min-h-11 items-center">
             See every way to open RipeCheck

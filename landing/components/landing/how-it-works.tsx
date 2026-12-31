@@ -1,230 +1,247 @@
 "use client";
 
-import { useRef, useState, type ReactNode } from "react";
-import { motion, useMotionValueEvent, useReducedMotion, useScroll } from "motion/react";
-import { Check } from "lucide-react";
-import { WholeFruit } from "@/components/landing/mark";
+import { useEffect, useRef, useState, type PointerEvent, type ReactNode } from "react";
+import { motion, useReducedMotion } from "motion/react";
+import { Lightbulb, MessageCircleQuestion, Move, type LucideIcon } from "lucide-react";
+import { UnearnedPit, WholeFruit } from "@/components/landing/mark";
 import { Brackets } from "@/components/landing/screens";
 import { CONTAINER } from "@/lib/layout";
-import { HOW_IT_WORKS, REFUSAL_COPY } from "@/lib/facts";
+import { HOW_IT_WORKS } from "@/lib/facts";
 import { cn } from "@/lib/utils";
 
-const EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
+const CHIP_TONE = {
+  busy: "border-white/25 bg-chrome text-white",
+  good: "border-skin bg-lime text-skin",
+  warn: "border-skin bg-chili text-skin",
+  hold: "border-skin bg-sun text-skin",
+} as const;
 
-interface CardProps {
-  /** True while this card is the one on show, so its small animation replays each time. */
-  shown: boolean;
-}
-
-function Viewfinder({ children }: { children: ReactNode }) {
+/** What the scanner says, over its own picture. Announced, because pressing the picture changes it. */
+function Chip({ tone, children }: { tone: keyof typeof CHIP_TONE; children: ReactNode }) {
   return (
-    <div className="relative grid aspect-[4/3] place-items-center overflow-hidden rounded-2xl bg-chrome">{children}</div>
-  );
-}
-
-/** Step 1: the square guide closes in on the fruit and locks. */
-function FrameCard({ shown }: CardProps) {
-  const reduce = useReducedMotion();
-  return (
-    <Viewfinder>
-      <span aria-hidden="true" className="absolute inset-0 bg-[radial-gradient(60%_70%_at_50%_50%,#31552f_0%,transparent_100%)]" />
-      <span className="relative grid aspect-square h-[82%] place-items-center">
-        <motion.span
-          className="absolute inset-0"
-          initial={false}
-          animate={{ scale: shown || reduce ? 1 : 1.18 }}
-          transition={{ duration: reduce ? 0 : 0.8, delay: shown ? 0.2 : 0, ease: EASE }}
-        >
-          <Brackets />
-        </motion.span>
-        <WholeFruit className="size-[84%] text-lime" />
-      </span>
-    </Viewfinder>
-  );
-}
-
-/** Step 2: the same view with the light gone, and the scanner's own words for it. */
-function CheckCard({ shown }: CardProps) {
-  const reduce = useReducedMotion();
-  const [first, ...others] = HOW_IT_WORKS[1].hints;
-  return (
-    <>
-      <Viewfinder>
-        <span className="relative grid aspect-square h-[82%] place-items-center opacity-25">
-          <Brackets className="border-white" />
-          <WholeFruit className="size-[84%] text-leaf" />
-        </span>
-        <motion.span
-          initial={false}
-          animate={{ y: shown || reduce ? 0 : 12, opacity: shown || reduce ? 1 : 0 }}
-          transition={{ duration: reduce ? 0 : 0.45, delay: shown ? 0.3 : 0, ease: EASE }}
-          className="absolute inset-x-0 bottom-5 mx-auto w-fit whitespace-nowrap rounded-full border-2 border-skin bg-chili px-4 py-2 text-[0.9375rem] font-semibold"
-        >
-          {first}
-        </motion.span>
-      </Viewfinder>
-      <ul className="mt-4 flex flex-wrap gap-2">
-        {others.map((hint) => (
-          <li key={hint} className="rounded-full border-2 border-skin px-3.5 py-1.5 text-[0.9375rem] font-medium">
-            {hint}
-          </li>
-        ))}
-      </ul>
-    </>
-  );
-}
-
-const ANSWERS = [
-  { text: "A labelled estimate", note: "Needs a model that passes" },
-  { text: "Hard to tell", note: "When that model is unsure" },
-  { text: REFUSAL_COPY.headline, note: "Today, every time" },
-] as const;
-
-/** Step 3: every answer the scanner can give. Only the last one is possible today. */
-function AnswerCard({ shown }: CardProps) {
-  const reduce = useReducedMotion();
-  return (
-    <ul className="grid gap-3">
-      {ANSWERS.map((answer, index) => {
-        const today = index === ANSWERS.length - 1;
-        return (
-          <motion.li
-            key={answer.text}
-            initial={false}
-            animate={{ rotate: today && shown && !reduce ? -1.5 : 0 }}
-            transition={{ duration: reduce ? 0 : 0.5, delay: 0.25, ease: EASE }}
-            className={cn(
-              "flex items-center justify-between gap-3 rounded-2xl border-2 px-4 py-3.5",
-              today ? "border-skin bg-sun shadow-[4px_4px_0_var(--color-skin)]" : "border-dashed border-moss text-moss",
-            )}
-          >
-            <span>
-              <span className="block font-display text-[1.25rem] font-semibold leading-tight tracking-[-0.02em]">
-                {answer.text}
-              </span>
-              <span className="text-[0.9375rem]">{answer.note}</span>
-            </span>
-            {today ? <Check aria-hidden="true" strokeWidth={3} className="size-5 shrink-0" /> : null}
-          </motion.li>
-        );
-      })}
-    </ul>
-  );
-}
-
-const CARDS = [FrameCard, CheckCard, AnswerCard];
-
-function Panel({ children, className }: { children: ReactNode; className?: string }) {
-  return (
-    <div
+    <span
+      role="status"
       className={cn(
-        "relative overflow-hidden rounded-[1.75rem] border-2 border-skin bg-[radial-gradient(110%_80%_at_50%_45%,#fff7b8_0%,#fff27a_40%,#c8e66a_100%)] shadow-[6px_6px_0_var(--color-skin)]",
-        className,
+        "pointer-events-none absolute inset-x-2 bottom-2.5 mx-auto w-fit rounded-2xl border-2 px-2.5 py-1 text-balance text-center text-[0.8125rem] font-semibold leading-tight transition-colors duration-200 motion-reduce:transition-none lg:bottom-4 lg:rounded-full lg:px-4 lg:py-1.5 lg:text-[0.9375rem]",
+        CHIP_TONE[tone],
       )}
     >
       {children}
+    </span>
+  );
+}
+
+/** The small sign that a picture can be pressed. The whole picture is the target. */
+function Hint({ icon: Icon, on = false }: { icon: LucideIcon; on?: boolean }) {
+  return (
+    <span
+      data-hint
+      aria-hidden="true"
+      className={cn(
+        "pointer-events-none absolute right-1.5 top-1.5 grid size-7 place-items-center rounded-full border-2 transition-colors duration-200 motion-reduce:transition-none sm:right-3 sm:top-3 sm:size-9 lg:size-10",
+        on ? "border-skin bg-lime text-skin" : "border-white/45 bg-chrome/70 text-white group-hover:border-lime group-hover:text-lime",
+      )}
+    >
+      <Icon strokeWidth={2.4} className="size-3.5 sm:size-[1.125rem]" />
+    </span>
+  );
+}
+
+const SCENE = "group relative w-[8.5rem] shrink-0 overflow-hidden bg-chrome sm:w-64 lg:aspect-[4/3] lg:max-h-[33svh] lg:w-auto";
+const PRESS = "absolute inset-0 z-10 size-full cursor-pointer focus-visible:-outline-offset-4";
+/** Every fruit sits in the same square, lifted a little to leave room for the chip. */
+const SQUARE = "relative grid aspect-square w-[48%] -translate-y-[1.375rem] place-items-center sm:w-[33%] sm:-translate-y-3 lg:h-[62%] lg:w-auto";
+const SPOTS = [
+  { x: 1, y: 1 },
+  { x: -1, y: 1 },
+  { x: 0, y: 0 },
+] as const;
+
+/** Step 1: move the fruit and the square follows it, a beat behind, as auto-framing does. */
+function FrameScene() {
+  const reduce = useReducedMotion();
+  const square = useRef<HTMLSpanElement>(null);
+  const settle = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const spot = useRef(0);
+  const [at, setAt] = useState({ x: 0, y: 0 });
+  const [locked, setLocked] = useState(true);
+
+  useEffect(() => () => clearTimeout(settle.current), []);
+
+  /**
+   * Position as a share of the room around the square, from -1 to 1. The room is measured, so the
+   * brackets never end up behind the chip, the step number or the hint, whatever the picture's size.
+   */
+  const moveTo = (button: HTMLElement, x: number, y: number) => {
+    const home = square.current?.getBoundingClientRect();
+    const chip = button.parentElement?.querySelector("[role=status]")?.getBoundingClientRect();
+    const hint = button.parentElement?.querySelector("[data-hint]")?.getBoundingClientRect();
+    if (!home || !chip || !hint) return;
+    const scene = button.getBoundingClientRect();
+    const share = (value: number) => Math.min(1, Math.max(-1, value));
+    const gap = 4;
+    const up = Math.max(0, home.top - scene.top - gap);
+    const down = Math.max(0, chip.top - home.bottom - gap);
+    const dy = share(y) * (y < 0 ? up : down);
+    // The number and the hint mirror each other in the top corners: beside them, stay between them.
+    const beside = home.top + dy < hint.bottom + 1;
+    const side = Math.max(0, (beside ? hint.left : scene.right) - home.right - gap);
+    setAt({ x: share(x) * side, y: dy });
+    setLocked(false);
+    clearTimeout(settle.current);
+    settle.current = setTimeout(() => setLocked(true), reduce ? 0 : 420);
+  };
+
+  const follow = (event: PointerEvent<HTMLButtonElement>) => {
+    if (reduce || event.pointerType !== "mouse") return;
+    const box = event.currentTarget.getBoundingClientRect();
+    moveTo(
+      event.currentTarget,
+      ((event.clientX - box.left) / box.width - 0.5) * 3,
+      ((event.clientY - box.top) / box.height - 0.5) * 3,
+    );
+  };
+
+  return (
+    <div className={cn(SCENE, "grid place-items-center")}>
+      <span aria-hidden="true" className="absolute inset-0 bg-[radial-gradient(70%_70%_at_50%_45%,#31552f_0%,transparent_100%)]" />
+      <span ref={square} aria-hidden="true" className={SQUARE}>
+        <motion.span
+          className="absolute inset-0"
+          initial={false}
+          animate={{ ...at, scale: locked ? 1 : 1.14 }}
+          transition={reduce ? { duration: 0 } : { type: "spring", stiffness: 170, damping: 17 }}
+        >
+          <Brackets
+            className={cn("size-6 transition-colors duration-200 motion-reduce:transition-none lg:size-9", !locked && "border-white/60")}
+          />
+        </motion.span>
+        <motion.span
+          className="grid size-[80%]"
+          initial={false}
+          animate={at}
+          transition={reduce ? { duration: 0 } : { type: "spring", stiffness: 420, damping: 32 }}
+        >
+          <WholeFruit className="size-full text-lime" />
+        </motion.span>
+      </span>
+      <Chip tone={locked ? "good" : "busy"}>{locked ? HOW_IT_WORKS[0].chip : "Finding it…"}</Chip>
+      <Hint icon={Move} />
+      <button
+        type="button"
+        aria-label="Move the avocado"
+        className={PRESS}
+        onPointerMove={follow}
+        onPointerLeave={(event) => {
+          if (!reduce && event.pointerType === "mouse") moveTo(event.currentTarget, 0, 0);
+        }}
+        onClick={(event) => {
+          // A mouse is already steering the fruit, so only taps and keys step through the spots.
+          if (!reduce && event.detail > 0 && (event.nativeEvent as unknown as globalThis.PointerEvent).pointerType === "mouse") return;
+          const next = SPOTS[spot.current % SPOTS.length];
+          spot.current += 1;
+          moveTo(event.currentTarget, next.x, next.y);
+        }}
+      />
     </div>
   );
 }
 
+/** Step 2: a light switch. In the dark the scanner asks for more light, in its own words. */
+function LightScene() {
+  const [lit, setLit] = useState(false);
+  return (
+    <div className={cn(SCENE, "grid place-items-center")}>
+      <span
+        aria-hidden="true"
+        className={cn(
+          "absolute inset-0 bg-[radial-gradient(75%_75%_at_50%_40%,#fff7b8_0%,#a5b45c_45%,#31552f_100%)] transition-opacity duration-300 motion-reduce:transition-none",
+          !lit && "opacity-0",
+        )}
+      />
+      <span
+        aria-hidden="true"
+        className={cn(SQUARE, "transition-opacity duration-300 motion-reduce:transition-none", !lit && "opacity-30")}
+      >
+        <Brackets className={cn("size-6 lg:size-9", lit ? "border-skin" : "border-white")} />
+        <WholeFruit className={cn("size-[80%]", lit ? "text-market" : "text-leaf")} />
+      </span>
+      <Chip tone={lit ? "good" : "warn"}>{lit ? "Good light" : HOW_IT_WORKS[1].chip}</Chip>
+      <Hint icon={Lightbulb} on={lit} />
+      <button type="button" role="switch" aria-checked={lit} aria-label="Light" className={PRESS} onClick={() => setLit(!lit)} />
+    </div>
+  );
+}
+
+const REFUSALS = [HOW_IT_WORKS[2].chip, "Still not guessing", "Not until one passes"] as const;
+
+/** Step 3: ask as often as you like. It shakes its head and the answer does not become a guess. */
+function AnswerScene() {
+  const reduce = useReducedMotion();
+  const [asked, setAsked] = useState(0);
+  return (
+    <div className={cn(SCENE, "grid place-items-center bg-skin")}>
+      <motion.span
+        key={asked}
+        aria-hidden="true"
+        className={SQUARE}
+        initial={false}
+        animate={asked > 0 && !reduce ? { x: [0, -11, 10, -7, 5, 0], rotate: [0, -5, 5, -3, 2, 0] } : undefined}
+        transition={{ duration: 0.5, ease: "easeOut" }}
+      >
+        <UnearnedPit className="absolute inset-0 size-full text-lime" />
+        <span className="font-display text-[1.75rem] font-semibold leading-none text-lime sm:text-[2.25rem] lg:text-[3.25rem]">?</span>
+      </motion.span>
+      <Chip tone="hold">{REFUSALS[asked % REFUSALS.length]}</Chip>
+      <Hint icon={MessageCircleQuestion} />
+      <button type="button" aria-label="Ask if it is ripe" className={PRESS} onClick={() => setAsked(asked + 1)} />
+    </div>
+  );
+}
+
+const SCENES = [FrameScene, LightScene, AnswerScene];
+
 /**
- * Three real steps in one window. On a laptop the section holds still while scrolling moves
- * through the steps and swaps the card (after React Bits Pro features-19). On phones and very
- * short windows each step simply carries its own panel.
+ * Three checks, all on screen at once: three rows that fit one phone screen, three columns on a
+ * laptop. Each picture is a working miniature of what the scanner does at that step.
  */
 export function HowItWorks() {
-  const reduce = useReducedMotion();
-  const track = useRef<HTMLDivElement>(null);
-  const [active, setActive] = useState(0);
-  const { scrollYProgress } = useScroll({ target: track, offset: ["start start", "end end"] });
-
-  useMotionValueEvent(scrollYProgress, "change", (progress) => {
-    setActive(Math.min(CARDS.length - 1, Math.max(0, Math.floor(progress * CARDS.length))));
-  });
-
   return (
     <section
+      id="how"
       aria-labelledby="how-title"
-      className="slant-r glow pb-[calc(var(--slant)+4rem)] pt-[calc(var(--slant)+4rem)] pin:pb-[var(--slant)] pin:pt-[var(--slant)]"
+      className="fit slant-r glow pb-[calc(var(--slant)+3rem)] pt-[calc(var(--slant)+2rem)] lg:pb-[calc(var(--slant)+var(--fit-pad))] lg:pt-[calc(var(--slant)+var(--fit-pad))]"
     >
-      <div ref={track} id="how" className="pin:h-[calc(200svh-4rem)]">
-        <div data-pin className="pin:sticky pin:top-16 pin:flex pin:h-[calc(100svh-4rem)] pin:items-center">
-          <div className={cn(CONTAINER, "pin:grid pin:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] pin:items-center pin:gap-16")}>
-            <div>
-              <h2 id="how-title" className="text-[clamp(2.75rem,min(5.4vw,9svh),4.5rem)] tracking-[-0.035em]">
-                How it checks
-              </h2>
-              <p className="mt-3 max-w-[30rem] text-[1.125rem] leading-[1.45]">
-                Three steps, all on your device. If it can&rsquo;t see properly, it asks. If it
-                can&rsquo;t know, it says so.
-              </p>
-
-              <ol className="mt-10 grid gap-12 pin:mt-[clamp(1.25rem,4svh,2.5rem)] pin:gap-0">
-                {HOW_IT_WORKS.map((step, index) => {
-                  const Card = CARDS[index];
-                  return (
-                    <li key={step.title} className="relative pin:py-[clamp(0.5rem,1.7svh,1.25rem)] pin:pl-20">
-                      <span aria-hidden="true" className="absolute inset-y-0 left-0 hidden w-1 bg-skin/20 pin:block">
-                        <motion.span
-                          className="absolute inset-0 origin-top bg-skin"
-                          initial={false}
-                          animate={{ scaleY: index <= active ? 1 : 0 }}
-                          transition={{ duration: reduce ? 0 : 0.5, ease: EASE }}
-                        />
-                      </span>
-                      <span
-                        aria-hidden="true"
-                        className={cn(
-                          "grid size-11 place-items-center rounded-full border-2 border-skin bg-skin font-display text-[1.25rem] font-semibold text-paper transition-colors duration-300 pin:absolute pin:left-6",
-                          index !== active && "pin:bg-transparent pin:text-skin",
-                        )}
-                      >
-                        {index + 1}
-                      </span>
-                      <h3 className="mt-4 text-[clamp(1.75rem,min(2.4vw,4svh),2.125rem)] pin:mt-0">{step.title}</h3>
-                      <p className="mt-2 max-w-[27rem] text-[1.0625rem] leading-[1.5] pin:mt-1">{step.body}</p>
-                      <Panel className="mt-6 grid place-items-center p-5 sm:p-10 pin:hidden">
-                        <div className="sticker w-full max-w-[25rem] p-5">
-                          <Card shown />
-                        </div>
-                      </Panel>
-                    </li>
-                  );
-                })}
-              </ol>
-            </div>
-
-            <div aria-hidden="true" className="hidden pin:block">
-              <Panel className="h-[min(35rem,calc(100svh-9rem))]">
-                {CARDS.map((Card, index) => {
-                  const shown = index === active;
-                  return (
-                    <motion.div
-                      key={HOW_IT_WORKS[index].title}
-                      data-card
-                      initial={false}
-                      animate={
-                        shown
-                          ? { opacity: 1, y: 0, rotate: 0 }
-                          : {
-                              opacity: 0,
-                              y: reduce ? 0 : index < active ? -28 : 28,
-                              rotate: reduce ? 0 : index < active ? -3 : 3,
-                            }
-                      }
-                      transition={{ duration: reduce ? 0 : 0.55, ease: EASE }}
-                      className={cn("absolute inset-0 grid place-items-center p-8", !shown && "pointer-events-none")}
-                    >
-                      <div className="sticker w-full max-w-[28rem] p-5">
-                        <Card shown={shown} />
-                      </div>
-                    </motion.div>
-                  );
-                })}
-              </Panel>
-            </div>
-          </div>
+      <div className={CONTAINER}>
+        <div className="flex flex-wrap items-end justify-between gap-x-12 gap-y-3">
+          <h2 id="how-title" className="text-[clamp(2.75rem,min(5.4vw,9svh),4.5rem)] tracking-[-0.035em]">
+            How it checks
+          </h2>
+          <p className="text-[1.125rem] font-medium leading-[1.45] lg:pb-2">
+            All on your phone. Try each one.
+          </p>
         </div>
+
+        <ol className="mt-5 grid gap-4 lg:mt-[clamp(1.25rem,4svh,2.75rem)] lg:grid-cols-3 lg:gap-6">
+          {HOW_IT_WORKS.map((step, index) => {
+            const Scene = SCENES[index];
+            return (
+              <li key={step.title} className="sticker relative flex min-h-[9.25rem] overflow-hidden bg-skin lg:flex-col">
+                <Scene />
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute left-1.5 top-1.5 z-10 grid size-7 place-items-center rounded-full bg-lime font-display text-[1rem] font-semibold leading-none sm:left-3 sm:top-3 sm:size-9 sm:text-[1.25rem] lg:size-10"
+                >
+                  {index + 1}
+                </span>
+                <div className="flex min-w-0 flex-1 flex-col justify-center border-skin bg-card p-4 max-lg:border-l-2 sm:p-6 lg:justify-start lg:border-t-2 lg:px-6 lg:pb-[clamp(1rem,3svh,1.75rem)] lg:pt-[clamp(0.875rem,2.5svh,1.375rem)]">
+                  <h3 className="text-[1.3125rem] leading-[1.1] sm:text-[1.75rem] lg:text-[clamp(1.375rem,1.8vw,1.625rem)]">{step.title}</h3>
+                  <p className="mt-1.5 text-[1rem] leading-[1.4] text-moss lg:text-[1.0625rem] lg:leading-[1.5]">{step.body}</p>
+                </div>
+              </li>
+            );
+          })}
+        </ol>
       </div>
     </section>
   );

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Lockup } from "@/components/landing/mark";
+import { GitHubMark, Lockup } from "@/components/landing/mark";
 import { CONTAINER } from "@/lib/layout";
 import { BRAND, EVIDENCE, PRIVACY_POLICY_PATH, REPO_URL, WEB_SCANNER_ROOT_URL } from "@/lib/facts";
 import { cn } from "@/lib/utils";
@@ -12,7 +12,7 @@ export function SiteFooter() {
     <footer className="on-skin bg-skin pb-[calc(2.5rem+env(safe-area-inset-bottom))] pt-12 text-mint">
       <div className={cn(CONTAINER, "grid gap-x-16 gap-y-8 text-[0.9375rem] leading-relaxed lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]")}>
         <div>
-          <Link href="/" aria-label={`${BRAND.name} home`} className="-ml-1.5 inline-flex min-h-11 items-center text-paper">
+          <Link href="/" aria-label={`${BRAND.name} home`} className="lockup-link -ml-1.5 inline-flex min-h-11 items-center text-paper">
             <Lockup />
           </Link>
           <nav aria-label="Footer" className="mt-3">
@@ -38,7 +38,8 @@ export function SiteFooter() {
                 </Link>
               </li>
               <li>
-                <a href={REPO_URL} rel="noreferrer" className={LINK}>
+                <a href={REPO_URL} rel="noreferrer" className={`${LINK} gap-2`}>
+                  <GitHubMark className="size-[1.125rem]" />
                   Source on GitHub
                 </a>
               </li>
